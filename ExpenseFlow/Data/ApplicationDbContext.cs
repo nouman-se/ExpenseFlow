@@ -12,5 +12,9 @@ namespace ExpenseFlow.Data
             : base(options)
         {
         }
+
+        // Each DbSet becomes a table in the database.
+        public DbSet<ExpenseClaim> ExpenseClaims { get; set; }
+        public DbSet<Budget> Budgets { get; set; }
     }
 }
