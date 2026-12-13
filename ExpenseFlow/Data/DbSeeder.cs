@@ -19,6 +19,9 @@ namespace ExpenseFlow.Data
             var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
             var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
+            // 0. Create the database / apply migrations if needed (so a fresh clone just runs)
+            await context.Database.MigrateAsync();
+
             // 1. Roles
             foreach (var role in new[] { MemberRole, TreasurerRole })
             {
