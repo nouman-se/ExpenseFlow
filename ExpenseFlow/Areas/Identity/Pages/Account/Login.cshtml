@@ -1,0 +1,65 @@
+﻿@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="py-5">
+    <div class="container">
+        <div class="card auth-card border-0 shadow-sm mx-auto">
+            <div class="card-body p-4 p-md-5">
+
+                <div class="text-center mb-4">
+                    <p class="eyebrow">YOUR EXPENSE WORKSPACE</p>
+                    <h1 class="h2 fw-bold">Welcome back</h1>
+                    <p class="text-secondary mb-0">
+                        Log in to manage your expenses.
+                    </p>
+                </div>
+
+                <form id="account" method="post">
+                    <!-- General errors, e.g. "Invalid login attempt." -->
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label asp-for="Input.Email" class="form-label">Email address</label>
+                        <input asp-for="Input.Email" class="form-control"
+                               autocomplete="username" placeholder="you@example.com" />
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-3">
+                        <label asp-for="Input.Password" class="form-label"></label>
+                        <input asp-for="Input.Password" class="form-control"
+                               autocomplete="current-password" />
+                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Remember me -->
+                    <div class="form-check mb-4">
+                        <input asp-for="Input.RememberMe" class="form-check-input" />
+                        <label asp-for="Input.RememberMe" class="form-check-label">
+                            Remember me
+                        </label>
+                    </div>
+
+                    <button id="login-submit" type="submit" class="btn btn-primary w-100">
+                        Log In
+                    </button>
+                </form>
+
+                <p class="text-center text-secondary mt-4 mb-0">
+                    New to ExpenseFlow?
+                    <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Create an account</a>
+                </p>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
