@@ -12,12 +12,17 @@ namespace ExpenseFlow.Controllers
     public class MemberController : Controller
     {
         private readonly IExpenseClaimRepository _claims;
+        private readonly ICategoryRepository _categories;
         private readonly UserManager<ApplicationUser> _userManager;
 
         // ASP.NET Core passes these in automatically (dependency injection)
-        public MemberController(IExpenseClaimRepository claims, UserManager<ApplicationUser> userManager)
+        public MemberController(
+            IExpenseClaimRepository claims,
+            ICategoryRepository categories,
+            UserManager<ApplicationUser> userManager)
         {
             _claims = claims;
+            _categories = categories;
             _userManager = userManager;
         }
 
@@ -54,6 +59,63 @@ namespace ExpenseFlow.Controllers
             };
 
             return View(model);
+        }
+
+        // GET: /Member/Categories
+        // Called by Ajax ($.get). Returns data (JSON), not a page.
+        [HttpGet]
+        public async Task<IActionResult> Categories()
+        {
+            var categories = await _categories.GetAllAsync();
+            return Json(categories);
+        }
+
+        // POST: /Member/Create
+        // Called by Ajax ($.post) when the New Claim form is submitted.
+        [HttpPost]
+        [ValidateAntiForgeryToken] // the request must come from our own form
+        public async Task<IActionResult> Create(NewClaimViewModel model)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return Challenge();
+            }
+
+            // The browser checks the form too, but that can be bypassed,
+            // so the server always checks again.
+            if (model.ExpenseDate < DateTime.Today.AddYears(-1) || model.ExpenseDate > DateTime.Today)
+            {
+                ModelState.AddModelError("ExpenseDate", "The expense date must be within the last year and not in the future.");
+            }
+
+            var categories = await _categories.GetAllAsync();
+            if (!string.IsNullOrEmpty(model.Category) && !categories.Any(c => c.Name == model.Category))
+            {
+                ModelState.AddModelError("Category", "Please choose a category from the list.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                // Status 400: jQuery runs .fail() and shows this message
+                var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage);
+                return BadRequest(new { message = string.Join(" ", errors) });
+            }
+
+            var claim = new ExpenseClaim
+            {
+                Title = model.Title,
+                Category = model.Category,
+                Amount = model.Amount,
+                ExpenseDate = model.ExpenseDate,
+                Description = model.Description,
+                Status = ClaimStatus.Pending, // a new claim always starts as Pending
+                UserId = user.Id              // the logged-in member, never from the form
+            };
+            claim.Id = await _claims.AddAsync(claim);
+
+            // Status 200: jQuery runs .done()
+            return Json(new { message = $"Claim {claim.DisplayId} was submitted." });
         }
     }
 }
