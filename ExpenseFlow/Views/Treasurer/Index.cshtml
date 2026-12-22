@@ -3,27 +3,29 @@
     ViewData["Title"] = "Treasurer Dashboard";
 }
 
-<div class="py-5">
+@section Styles {
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+}
+
+<!-- Heading and button: the layout places these at the top of the page -->
+@section PageHeader {
+    <div>
+        <p class="eyebrow mb-2">TREASURER WORKSPACE</p>
+        <h1 class="h2 fw-bold">Organization overview</h1>
+        <p class="text-secondary mb-0">
+            Review member claims and keep <span id="budgetNameText">@Model.BudgetName</span> in view.
+        </p>
+    </div>
+
+    <button type="button"
+            id="manageBudgetButton"
+            class="btn btn-primary align-self-start align-self-md-center">
+        Manage Budget
+    </button>
+}
+
+<div class="pb-5">
     <div class="container">
-        <!-- Heading -->
-        <div class="d-flex flex-column flex-md-row
-                    justify-content-between align-items-md-center
-                    gap-3 mb-4">
-            <div>
-                <p class="eyebrow mb-2">TREASURER WORKSPACE</p>
-                <h1 class="h2 fw-bold">Organization overview</h1>
-                <p class="text-secondary mb-0">
-                    Review member claims and keep <span id="budgetNameText">@Model.BudgetName</span> in view.
-                </p>
-            </div>
-
-            <button type="button"
-                    id="manageBudgetButton"
-                    class="btn btn-primary align-self-start align-self-md-center">
-                Manage Budget
-            </button>
-        </div>
-
         <p id="budgetMessage" class="small text-primary" role="status"></p>
 
         <!-- Ajax reloads everything inside this div after a claim is reviewed -->

@@ -14,6 +14,9 @@
 
     <!-- ExpenseFlow custom styles (copied from D1) -->
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+
+    <!-- Pages can add their own styles here -->
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 
 <body class="d-flex flex-column min-vh-100">
@@ -57,6 +60,18 @@
 
     <!-- Each page's own content is inserted here -->
     <main class="flex-grow-1">
+        <!-- Heading area: only for pages that define a PageHeader section -->
+        @if (IsSectionDefined("PageHeader"))
+        {
+            <header class="container pt-5">
+                <div class="d-flex flex-column flex-md-row
+                            justify-content-between align-items-md-center
+                            gap-3 mb-4">
+                    @await RenderSectionAsync("PageHeader")
+                </div>
+            </header>
+        }
+
         @RenderBody()
     </main>
 

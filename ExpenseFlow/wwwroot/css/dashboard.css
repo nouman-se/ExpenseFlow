@@ -1,0 +1,19 @@
+﻿/* Styles used only by the Member and Treasurer dashboards.
+   Loaded through the "Styles" section in _Layout.cshtml. */
+
+/* Shared dashboard cards and panels */
+.summary-card,
+.dashboard-panel {
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+}
+
+.summary-card {
+    border-top: 4px solid #2454a6;
+}
+
+/* Comfortable spacing inside dashboard tables */
+.dashboard-panel .table th,
+.dashboard-panel .table td {
+    padding: 16px 12px;
+}
