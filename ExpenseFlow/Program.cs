@@ -37,6 +37,17 @@ builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 // Used by CategoryRepository.
 builder.Services.AddMemoryCache();
 
+// Session: private, temporary data for one visitor (used for the unfinished New Claim form).
+// The data stays in the server's memory; the browser only gets a cookie with the session's ID.
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.Cookie.Name = "ExpenseFlow.Session";
+    options.Cookie.HttpOnly = true;                 // JavaScript cannot read the cookie
+    options.Cookie.IsEssential = true;              // the feature does not work without it
+    options.IdleTimeout = TimeSpan.FromMinutes(20); // forgotten after 20 minutes without a request
+});
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -62,6 +73,9 @@ app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseAuthorization();
+
+// Makes HttpContext.Session available. It must come before the controllers run.
+app.UseSession();
 
 app.MapStaticAssets();
 

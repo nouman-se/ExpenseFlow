@@ -196,6 +196,12 @@
                 <!-- Each "name" matches a property of NewClaimViewModel.
                      asp-action also adds the hidden anti-forgery token. -->
                 <form id="newClaimForm" asp-action="Create" method="post">
+                    <!-- Shown by JavaScript only when a draft was found in the session -->
+                    <div id="draftNote" class="claim-box d-none mb-3">
+                        We kept your unfinished claim.
+                        <button type="reset" class="btn btn-link p-0 align-baseline">Start over</button>
+                    </div>
+
                     <div class="mb-3">
                         <label for="claimTitle" class="form-label">Title</label>
                         <input type="text" id="claimTitle" name="Title"

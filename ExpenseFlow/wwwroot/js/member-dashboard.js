@@ -20,12 +20,45 @@ $(function () {
                     dropdown.append($("<option>").val(category.name).text(category.name));
                 });
 
-                bootstrap.Modal.getOrCreateInstance("#newClaimModal").show();
+                // Fill in the unfinished claim (if there is one), then open the form
+                loadDraft().always(function () {
+                    bootstrap.Modal.getOrCreateInstance("#newClaimModal").show();
+                });
             })
             .fail(function () {
                 // Runs when something goes wrong
                 $("#claimMessage").text("Could not load the categories. Please try again.");
             });
+    });
+
+    // Asks the server for the draft in the session and puts it into the form
+    function loadDraft() {
+        return $.get("/Member/Draft").done(function (draft) {
+            // draft = { title: "Bus fare", category: "Travel", amount: "500", ... } or null
+            $("#draftNote").toggleClass("d-none", !draft);
+
+            if (draft) {
+                $("#claimTitle").val(draft.title);
+                $("#claimCategory").val(draft.category ?? "");
+                $("#claimAmount").val(draft.amount);
+                $("#claimDate").val(draft.expenseDate);
+                $("#claimDescription").val(draft.description);
+            }
+        });
+    }
+
+    // Sends the form as it is now to the session. An empty form deletes the draft.
+    function saveDraft() {
+        $.post("/Member/SaveDraft", $("#newClaimForm").serialize());
+    }
+
+    // Save the draft when the member leaves a field, and when the form closes
+    $("#newClaimForm").on("change", saveDraft);
+    $("#newClaimModal").on("hide.bs.modal", saveDraft);
+
+    // "Start over" empties the form (type="reset"), so hide the note too
+    $("#newClaimForm").on("reset", function () {
+        $("#draftNote").addClass("d-none");
     });
 
     // "Submit Claim" button: send the form to the server without reloading the page

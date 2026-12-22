@@ -1,4 +1,5 @@
-﻿using ExpenseFlow.Models;
+﻿using System.Text.Json;
+using ExpenseFlow.Models;
 using ExpenseFlow.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -114,8 +115,53 @@ namespace ExpenseFlow.Controllers
             };
             claim.Id = await _claims.AddAsync(claim);
 
+            // The claim is in the database now, so the draft is not needed any more
+            HttpContext.Session.Remove(DraftKey);
+
             // Status 200: jQuery runs .done()
             return Json(new { message = $"Claim {claim.DisplayId} was submitted." });
+        }
+
+        // The name of the draft inside the session. The user's ID is part of it, so if
+        // two members use the same browser, they never see each other's draft.
+        private string DraftKey => "ClaimDraft-" + _userManager.GetUserId(User);
+
+        // GET: /Member/Draft
+        // Called by Ajax ($.get) when the New Claim form opens.
+        [HttpGet]
+        public IActionResult Draft()
+        {
+            // A session stores text, so the draft is saved as JSON and turned back into an object
+            string? json = HttpContext.Session.GetString(DraftKey);
+            if (json == null)
+            {
+                return Json(null); // no draft
+            }
+
+            return Json(JsonSerializer.Deserialize<ClaimDraft>(json));
+        }
+
+        // POST: /Member/SaveDraft
+        // Called by Ajax ($.post) while the New Claim form is being filled in.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult SaveDraft(ClaimDraft draft)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(); // a text is too long
+            }
+
+            if (draft.IsEmpty())
+            {
+                HttpContext.Session.Remove(DraftKey);
+            }
+            else
+            {
+                HttpContext.Session.SetString(DraftKey, JsonSerializer.Serialize(draft));
+            }
+
+            return Ok();
         }
     }
 }
