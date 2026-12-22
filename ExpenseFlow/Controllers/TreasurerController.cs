@@ -22,13 +22,9 @@ namespace ExpenseFlow.Controllers
         // GET: /Treasurer  (the Treasurer dashboard)
         public async Task<IActionResult> Index()
         {
-            // The organization's budget (there is one row, created by the seeder)
+            // Only the budget's name is needed here (for the page heading).
+            // The BudgetSummary view component loads the amounts.
             var budget = await _budgets.GetAsync();
-            decimal totalBudget = budget?.TotalAmount ?? 0;
-
-            // Total of all APPROVED claims, from every member.
-            // Pending and rejected claims are not deducted from the budget.
-            decimal approvedTotal = await _claims.GetApprovedTotalAsync();
 
             // Claims waiting for review, with the member who submitted them
             var pendingClaims = await _claims.GetPendingAsync();
@@ -36,11 +32,6 @@ namespace ExpenseFlow.Controllers
             var model = new TreasurerDashboardViewModel
             {
                 BudgetName = budget?.Name ?? "No budget set",
-                TotalBudget = totalBudget,
-                ApprovedTotal = approvedTotal,
-                UsedPercent = totalBudget > 0
-                    ? (int)Math.Round(approvedTotal / totalBudget * 100)
-                    : 0,
                 PendingCount = pendingClaims.Count,
                 PendingAmount = pendingClaims.Sum(c => c.Amount),
                 PendingClaims = pendingClaims

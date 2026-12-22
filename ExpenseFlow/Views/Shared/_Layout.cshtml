@@ -39,7 +39,8 @@
     @if (frame == "Sidebar")
     {
         <div class="app-shell">
-            <partial name="_Sidebar" />
+            <!-- View component: loads the user and draws the sidebar -->
+            @await Component.InvokeAsync("Sidebar")
 
             <main class="app-main">
                 <!-- Heading area: only for pages that define a PageHeader section -->

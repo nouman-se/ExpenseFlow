@@ -1,28 +1,4 @@
-﻿@using Microsoft.AspNetCore.Identity
-@using ExpenseFlow.Models
-@inject UserManager<ApplicationUser> UserManager
-
-@{
-    // Load the logged-in user's record from the database
-    var currentUser = await UserManager.GetUserAsync(User);
-
-    // Show the full name; fall back to the email if no name was saved
-    var displayName = string.IsNullOrWhiteSpace(currentUser?.FullName)
-        ? User.Identity?.Name ?? "User"
-        : currentUser.FullName;
-
-    // First letters of the first two names: "Ayesha Khan" becomes "AK"
-    var names = displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-    var initials = string.Concat(names.Take(2).Select(n => n[0]));
-
-    var role = User.IsInRole("Treasurer") ? "Treasurer"
-             : User.IsInRole("Member") ? "Member"
-             : "";
-
-    // Used to highlight the link of the page we are on
-    var onDashboard = ViewContext.RouteData.Values["controller"] as string == role && role != "";
-    var onProfile = ViewContext.RouteData.Values["page"] as string == "/Account/Profile";
-}
+﻿@model SidebarViewModel
 
 <!-- Small screens: a top bar with a button that opens the sidebar -->
 <div class="top-nav d-lg-none px-3 d-flex justify-content-between align-items-center">
@@ -43,9 +19,9 @@
         </a>
 
         <nav aria-label="Main navigation">
-            @if (role == "Treasurer")
+            @if (Model.Role == "Treasurer")
             {
-                <a class="sidebar-link @(onDashboard ? "active" : "")"
+                <a class="sidebar-link @(Model.OnDashboard ? "active" : "")"
                    asp-area="" asp-controller="Treasurer" asp-action="Index">
                     <i class="bi bi-grid" aria-hidden="true"></i>Dashboard
                 </a>
@@ -54,9 +30,9 @@
                     <i class="bi bi-receipt" aria-hidden="true"></i>Claims to Review
                 </a>
             }
-            else if (role == "Member")
+            else if (Model.Role == "Member")
             {
-                <a class="sidebar-link @(onDashboard ? "active" : "")"
+                <a class="sidebar-link @(Model.OnDashboard ? "active" : "")"
                    asp-area="" asp-controller="Member" asp-action="Index">
                     <i class="bi bi-grid" aria-hidden="true"></i>Dashboard
                 </a>
@@ -66,7 +42,7 @@
                 </a>
             }
 
-            <a class="sidebar-link @(onProfile ? "active" : "")"
+            <a class="sidebar-link @(Model.OnProfile ? "active" : "")"
                asp-area="Identity" asp-page="/Account/Profile">
                 <i class="bi bi-person" aria-hidden="true"></i>My Profile
             </a>
@@ -77,10 +53,10 @@
 
         <div class="sidebar-user">
             <div class="d-flex align-items-center gap-2 px-2 mb-2">
-                <span class="avatar" aria-hidden="true">@initials</span>
+                <span class="avatar" aria-hidden="true">@Model.Initials</span>
                 <div class="lh-sm">
-                    <div class="fw-semibold">@displayName</div>
-                    <small>@role</small>
+                    <div class="fw-semibold">@Model.DisplayName</div>
+                    <small>@Model.Role</small>
                 </div>
             </div>
 

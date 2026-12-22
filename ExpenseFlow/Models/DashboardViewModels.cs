@@ -28,15 +28,8 @@
     public class TreasurerDashboardViewModel
     {
         public string BudgetName { get; set; } = string.Empty;
-        public decimal TotalBudget { get; set; }
-        public decimal ApprovedTotal { get; set; }
 
-        // Remaining Budget = Total Budget - Total Approved Claims
-        public decimal RemainingBudget => TotalBudget - ApprovedTotal;
-
-        // Percentage of the budget used by approved claims (for the progress bar)
-        public int UsedPercent { get; set; }
-
+        // Passed on to the BudgetSummary view component
         public int PendingCount { get; set; }
         public decimal PendingAmount { get; set; }
 
