@@ -85,5 +85,53 @@ namespace ExpenseFlow.Controllers
 
             return Json(new { message = $"Claim EF-{100 + id} was {status.ToString().ToLower()}." });
         }
+
+        // GET: /Treasurer/GetBudget
+        // Called by Ajax ($.get) to fill the Manage Budget form with the current values.
+        [HttpGet]
+        public async Task<IActionResult> GetBudget()
+        {
+            var budget = await _budgets.GetAsync();
+            if (budget == null)
+            {
+                return NotFound(new { message = "No budget was found." });
+            }
+
+            return Json(new { name = budget.Name, totalAmount = budget.TotalAmount });
+        }
+
+        // POST: /Treasurer/UpdateBudget
+        // Called by Ajax ($.post) when the Manage Budget form is submitted.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateBudget(ManageBudgetViewModel model)
+        {
+            // The money already approved cannot be taken back,
+            // so the new total must at least cover it.
+            decimal approvedTotal = await _claims.GetApprovedTotalAsync();
+            if (model.TotalAmount >= 1 && model.TotalAmount < approvedTotal)
+            {
+                ModelState.AddModelError("TotalAmount",
+                    $"The total cannot be less than the PKR {approvedTotal:N0} already approved.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage);
+                return BadRequest(new { message = string.Join(" ", errors) });
+            }
+
+            var budget = await _budgets.GetAsync();
+            if (budget == null)
+            {
+                return NotFound(new { message = "No budget was found." });
+            }
+
+            budget.Name = model.Name;
+            budget.TotalAmount = model.TotalAmount;
+            await _budgets.UpdateAsync(budget);
+
+            return Json(new { message = "The budget was updated.", name = budget.Name });
+        }
     }
 }

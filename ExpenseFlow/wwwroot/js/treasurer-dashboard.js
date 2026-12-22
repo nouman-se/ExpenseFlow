@@ -60,8 +60,49 @@ $(function () {
         });
     });
 
-    // Budget editing is the next feature
+    // "Manage Budget" button: get the current budget, fill the form, open it
     $("#manageBudgetButton").on("click", function () {
-        $("#budgetMessage").text("Budget editing is not available yet.");
+        $("#budgetMessage").text("");
+        $("#budgetFormError").text("");
+
+        $.get("/Treasurer/GetBudget")
+            .done(function (budget) {
+                // budget = { name: "Society Budget 2026-27", totalAmount: 100000 }
+                $("#budgetName").val(budget.name);
+                $("#budgetTotal").val(budget.totalAmount);
+                bootstrap.Modal.getOrCreateInstance("#budgetModal").show();
+            })
+            .fail(function () {
+                $("#budgetMessage").text("Could not load the budget. Please try again.");
+            });
+    });
+
+    // "Save Budget" button: send the new values to the server
+    $("#budgetForm").on("submit", function (event) {
+        event.preventDefault(); // stop the normal submit, which would reload the page
+
+        const form = $(this);
+        const button = $("#saveBudgetButton");
+
+        $("#budgetFormError").text("");
+        button.prop("disabled", true); // no double clicks
+
+        $.post(form.attr("action"), form.serialize())
+            .done(function (result) {
+                bootstrap.Modal.getOrCreateInstance("#budgetModal").hide();
+                $("#budgetMessage").text(result.message);
+                $("#budgetNameText").text(result.name); // the name in the page heading
+
+                // Refresh the cards, the progress bar and the table
+                $("#dashboardContent").load("/Treasurer #dashboardContent > *");
+            })
+            .fail(function (xhr) {
+                const message = xhr.responseJSON?.message
+                    ?? "Could not save the budget. Please try again.";
+                $("#budgetFormError").text(message);
+            })
+            .always(function () {
+                button.prop("disabled", false);
+            });
     });
 });

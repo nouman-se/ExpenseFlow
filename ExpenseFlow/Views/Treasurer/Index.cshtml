@@ -13,7 +13,7 @@
                 <p class="eyebrow mb-2">TREASURER WORKSPACE</p>
                 <h1 class="h2 fw-bold">Organization overview</h1>
                 <p class="text-secondary mb-0">
-                    Review member claims and keep @Model.BudgetName in view.
+                    Review member claims and keep <span id="budgetNameText">@Model.BudgetName</span> in view.
                 </p>
             </div>
 
@@ -216,6 +216,43 @@
                             Reject
                         </button>
                     </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Manage Budget form: a Bootstrap modal, hidden until the button is clicked -->
+<div class="modal fade" id="budgetModal" tabindex="-1"
+     aria-labelledby="budgetModalHeading" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="budgetModalHeading" class="modal-title h5 fw-bold">Manage Budget</h2>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Each "name" matches a property of ManageBudgetViewModel -->
+                <form id="budgetForm" asp-action="UpdateBudget" method="post">
+                    <div class="mb-3">
+                        <label for="budgetName" class="form-label">Budget Name</label>
+                        <input type="text" id="budgetName" name="Name"
+                               class="form-control" maxlength="100" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="budgetTotal" class="form-label">Total Budget (PKR)</label>
+                        <input type="number" id="budgetTotal" name="TotalAmount"
+                               class="form-control" min="1" step="1" required />
+                    </div>
+
+                    <p id="budgetFormError" class="small text-danger" role="alert"></p>
+
+                    <button type="submit" id="saveBudgetButton" class="btn btn-primary w-100">
+                        Save Budget
+                    </button>
                 </form>
             </div>
         </div>
