@@ -1,5 +1,6 @@
 using ExpenseFlow.Data;
 using ExpenseFlow.Models;
+using ExpenseFlow.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,6 +19,12 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
+
+// Repositories (Dapper): when a class asks for the interface, give it this class.
+// Scoped = one object per web request.
+builder.Services.AddScoped<IExpenseClaimRepository, ExpenseClaimRepository>();
+builder.Services.AddScoped<IBudgetRepository, BudgetRepository>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 
 builder.Services.AddControllersWithViews();
 

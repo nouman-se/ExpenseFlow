@@ -112,6 +112,56 @@ namespace ExpenseFlow.Migrations
                     b.ToTable("Budgets");
                 });
 
+            modelBuilder.Entity("ExpenseFlow.Models.Category", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Travel"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Materials"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Printing"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Food"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Equipment"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "Other"
+                        });
+                });
+
             modelBuilder.Entity("ExpenseFlow.Models.ExpenseClaim", b =>
                 {
                     b.Property<int>("Id")

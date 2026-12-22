@@ -1,9 +1,8 @@
-﻿using ExpenseFlow.Data;
-using ExpenseFlow.Models;
+﻿using ExpenseFlow.Models;
+using ExpenseFlow.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace ExpenseFlow.Controllers
 {
@@ -12,13 +11,13 @@ namespace ExpenseFlow.Controllers
     [Authorize(Roles = "Member")]
     public class MemberController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IExpenseClaimRepository _claims;
         private readonly UserManager<ApplicationUser> _userManager;
 
         // ASP.NET Core passes these in automatically (dependency injection)
-        public MemberController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public MemberController(IExpenseClaimRepository claims, UserManager<ApplicationUser> userManager)
         {
-            _context = context;
+            _claims = claims;
             _userManager = userManager;
         }
 
@@ -33,10 +32,7 @@ namespace ExpenseFlow.Controllers
             }
 
             // Only THIS member's claims, newest first
-            var claims = await _context.ExpenseClaims
-                .Where(c => c.UserId == user.Id)
-                .OrderByDescending(c => c.Id)
-                .ToListAsync();
+            var claims = await _claims.GetByUserAsync(user.Id);
 
             // Calculate the summary cards from the real data
             var model = new MemberDashboardViewModel

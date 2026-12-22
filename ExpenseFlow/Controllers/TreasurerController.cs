@@ -1,8 +1,7 @@
-﻿using ExpenseFlow.Data;
-using ExpenseFlow.Models;
+﻿using ExpenseFlow.Models;
+using ExpenseFlow.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace ExpenseFlow.Controllers
 {
@@ -10,32 +9,29 @@ namespace ExpenseFlow.Controllers
     [Authorize(Roles = "Treasurer")]
     public class TreasurerController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IExpenseClaimRepository _claims;
+        private readonly IBudgetRepository _budgets;
 
-        public TreasurerController(ApplicationDbContext context)
+        // ASP.NET Core passes these in automatically (dependency injection)
+        public TreasurerController(IExpenseClaimRepository claims, IBudgetRepository budgets)
         {
-            _context = context;
+            _claims = claims;
+            _budgets = budgets;
         }
 
         // GET: /Treasurer  (the Treasurer dashboard)
         public async Task<IActionResult> Index()
         {
             // The organization's budget (there is one row, created by the seeder)
-            var budget = await _context.Budgets.FirstOrDefaultAsync();
+            var budget = await _budgets.GetAsync();
             decimal totalBudget = budget?.TotalAmount ?? 0;
 
             // Total of all APPROVED claims, from every member.
             // Pending and rejected claims are not deducted from the budget.
-            decimal approvedTotal = await _context.ExpenseClaims
-                .Where(c => c.Status == ClaimStatus.Approved)
-                .SumAsync(c => c.Amount);
+            decimal approvedTotal = await _claims.GetApprovedTotalAsync();
 
             // Claims waiting for review, with the member who submitted them
-            var pendingClaims = await _context.ExpenseClaims
-                .Include(c => c.User)
-                .Where(c => c.Status == ClaimStatus.Pending)
-                .OrderByDescending(c => c.Id)
-                .ToListAsync();
+            var pendingClaims = await _claims.GetPendingAsync();
 
             var model = new TreasurerDashboardViewModel
             {
