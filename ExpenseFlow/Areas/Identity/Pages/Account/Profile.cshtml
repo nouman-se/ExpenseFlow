@@ -1,0 +1,64 @@
+﻿@page
+@model ProfileModel
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="py-5">
+    <div class="container">
+        <div class="card auth-card border-0 shadow-sm mx-auto">
+            <div class="card-body p-4 p-md-5">
+
+                <div class="text-center mb-4">
+                    <p class="eyebrow">YOUR ACCOUNT</p>
+                    <h1 class="h2 fw-bold">My Profile</h1>
+                    <p class="text-secondary mb-0">
+                        View your account and update your details.
+                    </p>
+                </div>
+
+                <!-- Shown once after a successful save -->
+                @if (!string.IsNullOrEmpty(Model.StatusMessage))
+                {
+                    <div id="profileMessage" class="alert alert-success" role="status">@Model.StatusMessage</div>
+                }
+
+                <!-- Read-only account details -->
+                <dl class="mb-4">
+                    <dt>Email address</dt>
+                    <dd class="text-secondary">@Model.Email</dd>
+                    <dt>Role</dt>
+                    <dd class="text-secondary mb-0">@Model.Role</dd>
+                </dl>
+
+                <form id="profileForm" method="post">
+                    <!-- General errors -->
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
+
+                    <!-- Full name -->
+                    <div class="mb-3">
+                        <label asp-for="Input.FullName" class="form-label"></label>
+                        <input asp-for="Input.FullName" class="form-control" autocomplete="name" />
+                        <span asp-validation-for="Input.FullName" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Department -->
+                    <div class="mb-4">
+                        <label asp-for="Input.Department" class="form-label"></label>
+                        <input asp-for="Input.Department" class="form-control" placeholder="e.g. Finance" />
+                        <span asp-validation-for="Input.Department" class="text-danger small"></span>
+                    </div>
+
+                    <button id="profileSubmit" type="submit" class="btn btn-primary w-100">
+                        Save Changes
+                    </button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

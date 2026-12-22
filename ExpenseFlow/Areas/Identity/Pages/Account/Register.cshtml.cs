@@ -62,6 +62,12 @@ namespace ExpenseFlow.Areas.Identity.Pages.Account
             [Display(Name = "Full name")]
             public string FullName { get; set; }
 
+            // Department entered on the Sign Up form (saved on ApplicationUser)
+            [Required]
+            [StringLength(100)]
+            [Display(Name = "Department")]
+            public string Department { get; set; }
+
             [Required]
             [EmailAddress]
             [Display(Name = "Email")]
@@ -87,12 +93,14 @@ namespace ExpenseFlow.Areas.Identity.Pages.Account
 
         public async Task<IActionResult> OnPostAsync(string returnUrl = null)
         {
-            returnUrl ??= Url.Content("~/");
+            // No page was requested: go to the dashboard for the user's role
+            returnUrl ??= Url.Action("Dashboard", "Home", new { area = "" });
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
             if (ModelState.IsValid)
             {
                 var user = CreateUser();
-                user.FullName = Input.FullName.Trim();   // save the full name
+                user.FullName = Input.FullName.Trim();       // save the full name
+                user.Department = Input.Department.Trim();   // save the department
 
                 await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
                 await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);

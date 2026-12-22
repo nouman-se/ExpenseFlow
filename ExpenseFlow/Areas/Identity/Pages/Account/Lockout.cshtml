@@ -1,0 +1,24 @@
+﻿@page
+@{
+    ViewData["Title"] = "Account locked";
+}
+
+<!-- Login sends the user here after too many wrong passwords -->
+<div class="py-5">
+    <div class="container">
+        <div class="card auth-card border-0 shadow-sm mx-auto">
+            <div class="card-body p-4 p-md-5 text-center">
+
+                <p class="eyebrow">ACCOUNT SECURITY</p>
+                <h1 class="h2 fw-bold">Account locked</h1>
+                <p class="text-secondary mb-4">
+                    Too many wrong passwords were entered.
+                    Please wait 5 minutes, then try again.
+                </p>
+
+                <a asp-page="./Login" class="btn btn-primary w-100">Back to Log In</a>
+
+            </div>
+        </div>
+    </div>
+</div>

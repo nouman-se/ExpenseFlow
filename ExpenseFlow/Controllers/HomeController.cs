@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using ExpenseFlow.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ExpenseFlow.Controllers
@@ -16,6 +17,26 @@ namespace ExpenseFlow.Controllers
         public IActionResult Index()
         {
             return View();
+        }
+
+        // GET: /Home/Dashboard
+        // Login and Sign Up send the user here. It has no page of its own:
+        // it checks the user's role and redirects to the right dashboard.
+        [Authorize]
+        public IActionResult Dashboard()
+        {
+            if (User.IsInRole("Treasurer"))
+            {
+                return RedirectToAction("Index", "Treasurer");
+            }
+
+            if (User.IsInRole("Member"))
+            {
+                return RedirectToAction("Index", "Member");
+            }
+
+            // A user without a role has no dashboard
+            return RedirectToAction("Index");
         }
 
         public IActionResult Privacy()

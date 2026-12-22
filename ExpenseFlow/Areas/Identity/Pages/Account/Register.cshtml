@@ -29,6 +29,14 @@
                         <span asp-validation-for="Input.FullName" class="text-danger small"></span>
                     </div>
 
+                    <!-- Department -->
+                    <div class="mb-3">
+                        <label asp-for="Input.Department" class="form-label"></label>
+                        <input asp-for="Input.Department" class="form-control"
+                               placeholder="e.g. Finance" />
+                        <span asp-validation-for="Input.Department" class="text-danger small"></span>
+                    </div>
+
                     <!-- Email -->
                     <div class="mb-3">
                         <label asp-for="Input.Email" class="form-label">Email address</label>

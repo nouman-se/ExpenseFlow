@@ -35,7 +35,9 @@
         }
 
         <li class="nav-item">
-            <span class="nav-link">Hello, @displayName</span>
+            <!-- The name opens the My Profile page -->
+            <a class="nav-link" asp-area="Identity" asp-page="/Account/Profile"
+               title="My Profile">Hello, @displayName</a>
         </li>
         <li class="nav-item">
             <form method="post" asp-area="Identity" asp-page="/Account/Logout"
