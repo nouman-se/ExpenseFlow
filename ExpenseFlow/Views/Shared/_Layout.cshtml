@@ -1,4 +1,14 @@
 ﻿<!DOCTYPE html>
+@{
+    // Which frame goes around the page?
+    //   "Sidebar" : logged-in pages (dashboards, profile)
+    //   "Public"  : top navigation and footer (visitors)
+    //   "Home"    : like Public, but the page uses the full screen width
+    //   "Plain"   : nothing around the page (Login and Sign Up)
+    // A page can choose with ViewData["Frame"]; otherwise it depends on the login.
+    var frame = ViewData["Frame"] as string
+        ?? (User.Identity?.IsAuthenticated == true ? "Sidebar" : "Public");
+}
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -7,89 +17,105 @@
     <title>ExpenseFlow | @ViewData["Title"]</title>
 
     <!-- Bootstrap 5.3.8 from CDN (same version as D1) -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.8/dist/css/bootstrap.min.css"
           rel="stylesheet"
           integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
           crossorigin="anonymous">
 
-    <!-- ExpenseFlow custom styles (copied from D1) -->
+    <!-- Bootstrap Icons: <i class="bi bi-..."></i> -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.13.1/font/bootstrap-icons.min.css">
+
+    <!-- Fonts: Gabarito for titles, Figtree for text -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@@400;500;600;700&family=Gabarito:wght@@600;700&display=swap">
+
+    <!-- ExpenseFlow theme, shared by every page -->
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
 
     <!-- Pages can add their own styles here -->
     @await RenderSectionAsync("Styles", required: false)
 </head>
 
-<body class="d-flex flex-column min-vh-100">
-    <!-- Navigation bar (shared by every page) -->
-    <nav class="navbar navbar-expand-lg bg-white border-bottom"
-         aria-label="Main navigation">
-        <div class="container">
-            <a class="navbar-brand fw-bold brand-text"
-               asp-area="" asp-controller="Home" asp-action="Index">
-                ExpenseFlow
-            </a>
+<body>
+    @if (frame == "Sidebar")
+    {
+        <div class="app-shell">
+            <partial name="_Sidebar" />
 
-            <!-- Menu button for smaller screens -->
-            <button class="navbar-toggler" type="button"
-                    data-bs-toggle="collapse" data-bs-target="#mainNavbar"
-                    aria-controls="mainNavbar" aria-expanded="false"
-                    aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+            <main class="app-main">
+                <!-- Heading area: only for pages that define a PageHeader section -->
+                @if (IsSectionDefined("PageHeader"))
+                {
+                    <header class="d-flex flex-column flex-md-row justify-content-between
+                                   align-items-md-center gap-3 mb-4">
+                        @await RenderSectionAsync("PageHeader")
+                    </header>
+                }
 
-            <div class="collapse navbar-collapse" id="mainNavbar">
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
-                    <li class="nav-item">
-                        <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">
-                            Home
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index"
-                           asp-fragment="how-it-works">
-                            How It Works
-                        </a>
-                    </li>
-                </ul>
-
-                <!-- Login / Sign Up, or the user's name / Logout -->
-                <partial name="_LoginPartial" />
-            </div>
+                @RenderBody()
+            </main>
         </div>
-    </nav>
+    }
+    else if (frame == "Plain")
+    {
+        <main>
+            @RenderBody()
+        </main>
+    }
+    else
+    {
+        <div class="d-flex flex-column min-vh-100">
+            <nav class="navbar navbar-expand-lg navbar-dark top-nav" aria-label="Main navigation">
+                <div class="container">
+                    <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">
+                        <span class="brand-ring" aria-hidden="true"></span>ExpenseFlow
+                    </a>
 
-    <!-- Each page's own content is inserted here -->
-    <main class="flex-grow-1">
-        <!-- Heading area: only for pages that define a PageHeader section -->
-        @if (IsSectionDefined("PageHeader"))
-        {
-            <header class="container pt-5">
-                <div class="d-flex flex-column flex-md-row
-                            justify-content-between align-items-md-center
-                            gap-3 mb-4">
-                    @await RenderSectionAsync("PageHeader")
+                    <!-- Menu button for smaller screens -->
+                    <button class="navbar-toggler" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                            aria-controls="mainNavbar" aria-expanded="false"
+                            aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                    <div class="collapse navbar-collapse" id="mainNavbar">
+                        <ul class="navbar-nav ms-auto">
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index"
+                                   asp-fragment="how-it-works">How It Works</a>
+                            </li>
+                        </ul>
+
+                        <!-- Login / Sign Up, or Dashboard / Logout -->
+                        <partial name="_LoginPartial" />
+                    </div>
                 </div>
-            </header>
-        }
+            </nav>
 
-        @RenderBody()
-    </main>
+            <main class="flex-grow-1 @(frame == "Home" ? "" : "container py-5")">
+                @RenderBody()
+            </main>
 
-    <footer class="site-footer py-4">
-        <div class="container d-flex flex-column flex-md-row
-                    justify-content-between gap-2">
-            <span class="fw-bold">ExpenseFlow</span>
-            <span class="small">
-                Budget and expense reimbursement management.
-            </span>
+            <footer class="site-footer py-4">
+                <div class="container d-flex flex-column flex-md-row
+                            justify-content-between align-items-md-center gap-2">
+                    <span class="brand">
+                        <span class="brand-ring" aria-hidden="true"></span>ExpenseFlow
+                    </span>
+                    <span>
+                        Budget and expense reimbursement management.
+                        <a class="ms-md-3" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                    </span>
+                </div>
+            </footer>
         </div>
-    </footer>
+    }
 
-    <!-- jQuery: needed by the form validation on Login/Register -->
+    <!-- jQuery: needed by the Ajax code and the form validation -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
 
-    <!-- Bootstrap JavaScript: mobile menu, etc. -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+    <!-- Bootstrap JavaScript: mobile menu, pop-up forms, etc. -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.8/dist/js/bootstrap.bundle.min.js"
             integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
             crossorigin="anonymous"></script>
 

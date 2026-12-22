@@ -1,49 +1,16 @@
-﻿@using Microsoft.AspNetCore.Identity
-@using ExpenseFlow.Models
-@inject SignInManager<ApplicationUser> SignInManager
-@inject UserManager<ApplicationUser> UserManager
-
-<ul class="navbar-nav align-items-lg-center gap-lg-3 ms-lg-3">
-    @if (SignInManager.IsSignedIn(User))
+﻿@* Right side of the top navigation. The sidebar has its own links (_Sidebar.cshtml). *@
+<ul class="navbar-nav align-items-lg-center gap-2 gap-lg-3 ms-lg-3">
+    @if (User.Identity?.IsAuthenticated == true)
     {
-        // Load the logged-in user's record from the database
-        var currentUser = await UserManager.GetUserAsync(User);
-
-        // Show the full name; fall back to the email if no name was saved
-        var displayName = string.IsNullOrWhiteSpace(currentUser?.FullName)
-        ? User.Identity?.Name
-        : currentUser.FullName;
-
-        // Link to the dashboard that matches the user's role
-        if (User.IsInRole("Treasurer"))
-        {
-            <li class="nav-item">
-                <a class="nav-link" asp-area="" asp-controller="Treasurer" asp-action="Index">Dashboard</a>
-            </li>
-            <li class="nav-item">
-                <span class="badge text-bg-primary">Treasurer</span>
-            </li>
-        }
-        else if (User.IsInRole("Member"))
-        {
-            <li class="nav-item">
-                <a class="nav-link" asp-area="" asp-controller="Member" asp-action="Index">Dashboard</a>
-            </li>
-            <li class="nav-item">
-                <span class="badge text-bg-primary">Member</span>
-            </li>
-        }
-
-        <li class="nav-item">
-            <!-- The name opens the My Profile page -->
-            <a class="nav-link" asp-area="Identity" asp-page="/Account/Profile"
-               title="My Profile">Hello, @displayName</a>
-        </li>
         <li class="nav-item">
             <form method="post" asp-area="Identity" asp-page="/Account/Logout"
                   asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-                <button type="submit" class="btn btn-outline-secondary">Logout</button>
+                <button type="submit" class="btn btn-outline-light">Logout</button>
             </form>
+        </li>
+        <li class="nav-item">
+            <!-- Home/Dashboard sends each role to its own dashboard -->
+            <a class="btn btn-mint" asp-area="" asp-controller="Home" asp-action="Dashboard">My Dashboard</a>
         </li>
     }
     else
@@ -52,7 +19,7 @@
             <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Login</a>
         </li>
         <li class="nav-item">
-            <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Register">Sign Up</a>
+            <a class="btn btn-mint" asp-area="Identity" asp-page="/Account/Register">Sign Up</a>
         </li>
     }
 </ul>

@@ -1,154 +1,182 @@
 ﻿@{
     // Text shown in the browser tab: "ExpenseFlow | Home"
     ViewData["Title"] = "Home";
+
+    // Full-width page with the top navigation (see _Layout.cshtml)
+    ViewData["Frame"] = "Home";
+
+    var loggedIn = User.Identity?.IsAuthenticated == true;
 }
 
 <!-- Main introduction -->
-<section class="hero-section">
+<section class="hero rings-background">
     <div class="container">
-        <div class="row align-items-center g-5">
+        <h1 class="mb-4">Know where every rupee of your budget went</h1>
 
-            <!-- Left column: introduction -->
-            <div class="col-lg-7">
-                <p class="eyebrow">
-                    LESS PAPERWORK. MORE CLARITY.
-                </p>
+        <p class="mb-4">
+            Members submit expense claims, the treasurer approves or rejects them,
+            and the remaining budget updates itself.
+        </p>
 
-                <h1 class="display-4 fw-bold mb-4">
-                    Every expense.<br>
-                    A clearer picture.
-                </h1>
+        <div class="d-flex flex-wrap gap-3">
+            @if (loggedIn)
+            {
+                <a asp-controller="Home" asp-action="Dashboard" class="btn btn-mint btn-lg">Go to My Dashboard</a>
+            }
+            else
+            {
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-mint btn-lg">Get Started</a>
+            }
 
-                <p class="lead text-secondary mb-4">
-                    Submit expense claims, follow approval decisions,
-                    and keep your organization's budget in view.
-                    Built for university societies and small teams.
-                </p>
+            <a href="#how-it-works" class="btn btn-outline-light btn-lg">See How It Works</a>
+        </div>
+    </div>
+</section>
 
-                <div class="d-flex flex-wrap gap-3">
-                    <a asp-area="Identity" asp-page="/Account/Register"
-                       class="btn btn-primary btn-lg">
-                        Get Started
-                    </a>
-
-                    <a href="#how-it-works"
-                       class="btn btn-outline-secondary btn-lg">
-                        See How It Works
-                    </a>
-                </div>
-
-                <p class="small text-secondary mt-4 mb-0">
-                    A shared workspace for members and treasurers.
-                </p>
-            </div>
-
-            <!-- Right column: example budget -->
-            <div class="col-lg-5">
-                <div class="card budget-preview border-0 shadow-sm">
-                    <div class="card-body p-4">
-                        <div class="d-flex justify-content-between
-                                    align-items-center gap-2 mb-4">
-                            <h2 class="h5 mb-0">Budget overview</h2>
-                            <span class="badge text-bg-light">
-                                Sample data
-                            </span>
+<!-- Preview of the dashboard (fixed sample data) -->
+<section class="container" aria-label="Dashboard preview with sample data">
+    <div class="preview">
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="panel-pine h-100 d-flex flex-wrap align-items-center gap-4">
+                    <div class="ring" style="width: 160px; height: 160px;">
+                        <!-- Each circle is 100 long, so "25 100" draws 25% of the ring -->
+                        <svg viewBox="0 0 42 42" aria-hidden="true">
+                            <g transform="rotate(-90 21 21)">
+                                <circle class="ring-track" cx="21" cy="21" r="16" />
+                                <circle class="ring-approved" cx="21" cy="21" r="16" pathLength="100"
+                                        stroke-dasharray="25 100" />
+                                <circle class="ring-pending" cx="21" cy="21" r="16" pathLength="100"
+                                        stroke-dasharray="7 100" stroke-dashoffset="-25" />
+                            </g>
+                        </svg>
+                        <div class="ring-text">
+                            <strong class="fs-2">75%</strong>
+                            <span class="soft">left</span>
                         </div>
+                    </div>
 
-                        <p class="text-secondary mb-1">
-                            Remaining budget
-                        </p>
-                        <p class="display-6 fw-bold">
-                            PKR 75,000
-                        </p>
-
-                        <div class="row g-3 mt-2">
-                            <div class="col-sm-6">
-                                <div class="bg-light rounded-3 p-3">
-                                    <p class="small text-secondary mb-1">
-                                        Total budget
-                                    </p>
-                                    <p class="fw-bold mb-0">
-                                        PKR 100,000
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div class="col-sm-6">
-                                <div class="bg-light rounded-3 p-3">
-                                    <p class="small text-secondary mb-1">
-                                        Approved expenses
-                                    </p>
-                                    <p class="fw-bold mb-0">
-                                        PKR 25,000
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <hr class="my-4">
-
-                        <p class="small text-secondary mb-0">
-                            Remaining budget = total budget
-                            − approved expenses.
-                        </p>
+                    <div>
+                        <div class="soft">Remaining budget</div>
+                        <div class="big-number fs-1 text-nowrap mb-2">PKR 75,000</div>
+                        <div class="soft"><span class="dot dot-approved"></span>PKR 25,000 approved</div>
+                        <div class="soft"><span class="dot dot-pending"></span>PKR 7,500 pending</div>
                     </div>
                 </div>
             </div>
 
+            <div class="col-lg-6">
+                <div class="panel h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h2 class="h5 mb-0">Latest claims</h2>
+                        <span class="small text-secondary">Sample data</span>
+                    </div>
+
+                    <div class="preview-row">
+                        <span class="avatar" aria-hidden="true">AK</span>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">Seminar stationery</div>
+                            <div class="small text-secondary">Ayesha Khan</div>
+                        </div>
+                        <span class="fw-semibold">PKR 2,500</span>
+                        <span class="status status-pending"><i class="bi bi-clock" aria-hidden="true"></i>Pending</span>
+                    </div>
+
+                    <div class="preview-row">
+                        <span class="avatar" aria-hidden="true">MN</span>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">Workshop supplies</div>
+                            <div class="small text-secondary">Muhammad Nouman</div>
+                        </div>
+                        <span class="fw-semibold">PKR 6,000</span>
+                        <span class="status status-approved"><i class="bi bi-check-lg" aria-hidden="true"></i>Approved</span>
+                    </div>
+
+                    <div class="preview-row">
+                        <span class="avatar" aria-hidden="true">MN</span>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">Local transport</div>
+                            <div class="small text-secondary">Muhammad Nouman</div>
+                        </div>
+                        <span class="fw-semibold">PKR 1,000</span>
+                        <span class="status status-rejected"><i class="bi bi-x-lg" aria-hidden="true"></i>Rejected</span>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
 
 <!-- Workflow explanation -->
-<section id="how-it-works" class="py-5 bg-white">
-    <div class="container">
-        <div class="text-center mb-5">
-            <p class="eyebrow">A SIMPLE PROCESS</p>
-            <h2 class="fw-bold">From expense to decision</h2>
-            <p class="text-secondary">
-                Clear responsibilities at every step.
-            </p>
+<section id="how-it-works" class="container pt-5 mt-4">
+    <h2 class="display-6 fw-bold mb-4">From expense to decision</h2>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="step-picture" aria-hidden="true">
+                <div class="step-box"><small class="d-block text-secondary fw-normal">Title</small>Workshop supplies</div>
+                <div class="step-box"><small class="d-block text-secondary fw-normal">Amount</small>PKR 6,000</div>
+            </div>
+            <h3 class="h4">1. Submit a claim</h3>
+            <p class="text-secondary">Add the title, amount, category, date and description.</p>
         </div>
 
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="card feature-card h-100">
-                    <div class="card-body p-4">
-                        <span class="step-number mb-3">01</span>
-                        <h3 class="h5">Submit a claim</h3>
-                        <p class="text-secondary mb-0">
-                            Members record an expense with its title,
-                            amount, category, date, and description.
-                        </p>
+        <div class="col-md-4">
+            <div class="step-picture" aria-hidden="true">
+                <div class="step-box">Workshop supplies<small class="d-block text-secondary fw-normal">PKR 6,000</small></div>
+                <div class="d-flex gap-2">
+                    <span class="status status-rejected"><i class="bi bi-x-lg"></i>Reject</span>
+                    <span class="status status-approved"><i class="bi bi-check-lg"></i>Approve</span>
+                </div>
+            </div>
+            <h3 class="h4">2. Get a decision</h3>
+            <p class="text-secondary">The treasurer approves it, or rejects it with a note.</p>
+        </div>
+
+        <div class="col-md-4">
+            <div class="step-picture" aria-hidden="true">
+                <div class="ring">
+                    <svg viewBox="0 0 42 42">
+                        <g transform="rotate(-90 21 21)">
+                            <circle class="ring-track" cx="21" cy="21" r="16" />
+                            <circle class="ring-approved" cx="21" cy="21" r="16" pathLength="100"
+                                    stroke-dasharray="25 100" />
+                        </g>
+                    </svg>
+                    <div class="ring-text">
+                        <strong class="fs-2">75%</strong>
+                        <span class="text-secondary">left</span>
                     </div>
                 </div>
             </div>
+            <h3 class="h4">3. See what is left</h3>
+            <p class="text-secondary">Approved claims come off the remaining budget.</p>
+        </div>
+    </div>
+</section>
 
-            <div class="col-md-4">
-                <div class="card feature-card h-100">
-                    <div class="card-body p-4">
-                        <span class="step-number mb-3">02</span>
-                        <h3 class="h5">Review the details</h3>
-                        <p class="text-secondary mb-0">
-                            Treasurers review claims, approve valid
-                            expenses, or explain why a claim is rejected.
-                        </p>
-                    </div>
-                </div>
+<!-- What each role can do -->
+<section class="container py-5 mb-4">
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="role-card role-member">
+                <h2 class="mb-3">For members</h2>
+                <ul class="list-unstyled mb-0">
+                    <li><i class="bi bi-check-lg" aria-hidden="true"></i>Submit a claim in one short form</li>
+                    <li><i class="bi bi-check-lg" aria-hidden="true"></i>See if it is pending, approved or rejected</li>
+                    <li><i class="bi bi-check-lg" aria-hidden="true"></i>Read the reason when a claim is rejected</li>
+                </ul>
             </div>
+        </div>
 
-            <div class="col-md-4">
-                <div class="card feature-card h-100">
-                    <div class="card-body p-4">
-                        <span class="step-number mb-3">03</span>
-                        <h3 class="h5">Stay informed</h3>
-                        <p class="text-secondary mb-0">
-                            Members track claim decisions while
-                            treasurers monitor approved spending
-                            and the remaining budget.
-                        </p>
-                    </div>
-                </div>
+        <div class="col-lg-6">
+            <div class="role-card role-treasurer">
+                <h2 class="mb-3">For treasurers</h2>
+                <ul class="list-unstyled mb-0">
+                    <li><i class="bi bi-check-lg" aria-hidden="true"></i>Review every pending claim in one list</li>
+                    <li><i class="bi bi-check-lg" aria-hidden="true"></i>Set the budget and change it at any time</li>
+                    <li><i class="bi bi-check-lg" aria-hidden="true"></i>Approvals can never go over the remaining budget</li>
+                </ul>
             </div>
         </div>
     </div>

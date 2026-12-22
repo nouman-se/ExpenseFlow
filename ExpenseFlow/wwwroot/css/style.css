@@ -1,90 +1,532 @@
-/* General page appearance */
-body {
-    font-family: "Segoe UI", Arial, sans-serif;
-    background-color: #f5f7fb;
-    color: #172b4d;
+/* ExpenseFlow styles used by every page.
+   Bootstrap is loaded first, so the rules here change its look. */
+
+/* ---------- 1. Colours and fonts ---------- */
+:root {
+    --pine: #0b3d2e; /* main dark green */
+    --pine-dark: #072b20;
+    --pine-light: #1b5140;
+    --mint: #8fe3b5; /* approved */
+    --sun: #ffc94d; /* pending */
+    --rose: #f58e8e; /* rejected */
+    --green: #1e9463; /* bars on a white background */
+    --pale: #eff4f0; /* page background behind white panels */
+    --line: #dde5e0;
+    --text: #12251d;
+    --muted: #55665e;
+    --on-pine: #c9ded3; /* soft text on dark green */
+    --title-font: "Gabarito", "Segoe UI", Arial, sans-serif;
+    /* Bootstrap reads these variables, so most of its parts follow our theme */
+    --bs-body-font-family: "Figtree", "Segoe UI", Arial, sans-serif;
+    --bs-body-color: var(--text);
+    --bs-secondary-color: var(--muted);
+    --bs-secondary-rgb: 85, 102, 94;
+    --bs-link-color-rgb: 11, 61, 46;
+    --bs-link-hover-color-rgb: 20, 105, 77;
+    --bs-border-color: var(--line);
 }
 
-/* Navigation */
-.navbar {
-    padding-top: 16px;
-    padding-bottom: 16px;
-}
-
-.brand-text,
-.brand-text:hover {
-    color: #172b4d;
-    font-size: 1.5rem;
-}
-
-/* Home page introduction */
-.hero-section {
-    padding: 80px 0;
-    background: linear-gradient(135deg, #f0f5ff, #f8fafc);
-}
-
-.eyebrow {
-    color: #2454a6;
-    font-size: 0.8rem;
+h1, h2, h3, h4,
+.h4, .h5, .title-font {
+    font-family: var(--title-font);
     font-weight: 700;
-    letter-spacing: 1.5px;
 }
 
-/* Cards */
-.budget-preview {
-    border-radius: 20px;
+h1 {
+    font-size: 2.4rem;
 }
 
-.feature-card {
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
+/* Numbers in tables line up under each other */
+.table {
+    font-variant-numeric: tabular-nums;
 }
 
-.step-number {
+/* A clear outline for people who use the keyboard */
+a:focus-visible,
+.btn:focus-visible {
+    outline: 3px solid #e39a00;
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+/* Tabs on the built-in Identity account pages */
+.nav-pills {
+    --bs-nav-link-color: var(--pine);
+    --bs-nav-link-hover-color: #14694d;
+    --bs-nav-pills-link-active-bg: var(--pine);
+}
+
+/* ---------- 2. Buttons ---------- */
+.btn {
+    --bs-btn-border-radius: 999px;
+    --bs-btn-padding-x: 1.35rem;
+    --bs-btn-padding-y: 0.6rem;
+    --bs-btn-font-weight: 600;
+}
+
+.btn-lg {
+    --bs-btn-border-radius: 999px;
+    --bs-btn-padding-x: 1.75rem;
+    --bs-btn-padding-y: 0.75rem;
+    --bs-btn-font-size: 1.1rem;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--pine);
+    --bs-btn-border-color: var(--pine);
+    --bs-btn-hover-bg: #14694d;
+    --bs-btn-hover-border-color: #14694d;
+    --bs-btn-active-bg: var(--pine-dark);
+    --bs-btn-active-border-color: var(--pine-dark);
+    --bs-btn-disabled-bg: var(--pine);
+    --bs-btn-disabled-border-color: var(--pine);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--pine);
+    --bs-btn-border-color: #a9bdb2;
+    --bs-btn-hover-bg: var(--pine);
+    --bs-btn-hover-border-color: var(--pine);
+    --bs-btn-active-bg: var(--pine-dark);
+    --bs-btn-active-border-color: var(--pine-dark);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: #a32626;
+    --bs-btn-border-color: #de9a9a;
+}
+
+/* Light green button, used on dark green backgrounds */
+.btn-mint {
+    --bs-btn-color: var(--pine-dark);
+    --bs-btn-bg: var(--mint);
+    --bs-btn-border-color: var(--mint);
+    --bs-btn-hover-color: var(--pine-dark);
+    --bs-btn-hover-bg: #b4efcf;
+    --bs-btn-hover-border-color: #b4efcf;
+    --bs-btn-active-color: var(--pine-dark);
+    --bs-btn-active-bg: #b4efcf;
+}
+
+/* ---------- 3. Forms and pop-ups ---------- */
+.form-label {
+    font-weight: 600;
+}
+
+.form-control,
+.form-select {
+    min-height: 50px;
+    border: 1.5px solid #7e9388;
+    border-radius: 12px;
+}
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--green);
+        box-shadow: 0 0 0 3px rgba(30, 148, 99, 0.25);
+    }
+
+.form-check-input {
+    border-color: #7e9388;
+}
+
+    .form-check-input:checked {
+        background-color: var(--pine);
+        border-color: var(--pine);
+    }
+
+.modal {
+    --bs-modal-border-radius: 24px;
+    --bs-modal-border-width: 0;
+    --bs-modal-padding: 1.75rem;
+    --bs-modal-header-padding: 1.5rem 1.75rem 0;
+    --bs-modal-header-border-width: 0;
+}
+
+.modal-backdrop {
+    --bs-backdrop-bg: var(--pine-dark);
+    --bs-backdrop-opacity: 0.62;
+}
+
+/* ---------- 4. Logo ---------- */
+.brand {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background-color: #eaf1ff;
-    color: #2454a6;
+    gap: 10px;
+    color: #ffffff;
+    font-family: var(--title-font);
+    font-size: 1.5rem;
     font-weight: 700;
+    text-decoration: none;
 }
 
-/* Shared button shape */
-.btn {
-    border-radius: 10px;
+    .brand:hover {
+        color: var(--mint);
+    }
+
+/* A small ring: one part mint, the rest dark green */
+.brand-ring {
+    width: 26px;
+    height: 26px;
+    border: 6px solid #2a6450;
+    border-top-color: var(--mint);
+    border-right-color: var(--mint);
+    border-radius: 50%;
+    transform: rotate(45deg);
 }
 
-/* Footer */
+/* ---------- 5. Top navigation and footer (pages without a sidebar) ---------- */
+.top-nav {
+    background-color: var(--pine);
+    padding: 18px 0;
+}
+
+    .top-nav .nav-link {
+        color: #ffffff;
+        font-weight: 500;
+    }
+
+        .top-nav .nav-link:hover {
+            color: var(--mint);
+        }
+
 .site-footer {
-    background-color: #172b4d;
+    background-color: var(--pine-dark);
+    color: var(--on-pine);
+}
+
+    .site-footer a:not(.brand) {
+        color: var(--on-pine);
+    }
+
+/* ---------- 6. Sidebar (logged-in pages) ---------- */
+.app-main {
+    min-width: 0; /* lets a wide table scroll instead of stretching the page */
+    padding: 24px 16px 40px;
+    background-color: var(--pale);
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    height: 100vh;
+    padding: 28px 18px 20px;
+    overflow-y: auto;
+    background-color: var(--pine);
     color: #ffffff;
 }
 
-/* Reduce spacing on smaller screens */
-@media (max-width: 767px) {
-    .hero-section {
-        padding: 48px 0;
+    .sidebar .brand {
+        padding: 0 10px;
+    }
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 46px;
+    margin-bottom: 4px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 12px;
+    background-color: transparent;
+    color: var(--on-pine);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+    .sidebar-link:hover,
+    .sidebar-link.active {
+        background-color: var(--pine-light);
+        color: #ffffff;
+    }
+
+.sidebar-user {
+    margin-top: auto; /* pushes the user to the bottom */
+    padding-top: 18px;
+    border-top: 1px solid #2a6450;
+}
+
+/* Large screens: the sidebar stays in place while the page scrolls */
+@media (min-width: 992px) {
+    .app-shell {
+        display: flex;
+        min-height: 100vh;
+    }
+
+    .app-sidebar {
+        flex: 0 0 250px;
+    }
+
+    .sidebar {
+        position: sticky;
+        top: 0;
+    }
+
+    .app-main {
+        flex: 1;
+        padding: 36px 40px 44px;
     }
 }
-/* Login and signup cards */
-.auth-card {
-    max-width: 500px;
+
+/* ---------- 7. Small shared parts ---------- */
+
+/* Round picture with a person's initials */
+.avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #bdebd1;
+    color: var(--pine-dark);
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+/* White box that holds a table, a chart or a form */
+.panel {
+    padding: 26px 28px;
     border-radius: 20px;
+    background-color: #ffffff;
 }
 
-/* Shared form field appearance */
-.form-control {
-    padding: 12px 14px;
-    border-radius: 10px;
-    border-color: #cbd5e1;
+/* Dark green box for the most important numbers */
+.panel-pine {
+    padding: 30px 32px;
+    border-radius: 24px;
+    background-color: var(--pine);
+    color: #ffffff;
 }
 
-/* Separate the demo links from the login form */
-.demo-panel {
-    background-color: #f0f5ff;
-    border: 1px solid #dbe7ff;
+    .panel-pine .soft {
+        color: var(--on-pine);
+    }
+
+.big-number {
+    font-family: var(--title-font);
+    font-size: 2.9rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+/* Claim status: pending, approved, rejected */
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.status-pending {
+    background-color: #ffefc7;
+    color: #6b4700;
+}
+
+.status-approved {
+    background-color: #d3f3e0;
+    color: #0c5a38;
+}
+
+.status-rejected {
+    background-color: #fcdcdc;
+    color: #8e1f1f;
+}
+
+/* Coloured dot in front of a label */
+.dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border-radius: 50%;
+}
+
+.dot-approved {
+    background-color: var(--mint);
+}
+
+.dot-pending {
+    background-color: var(--sun);
+}
+
+.dot-rejected {
+    background-color: var(--rose);
+}
+
+/* Ring chart: an SVG circle, with text placed in the middle */
+.ring {
+    position: relative;
+    flex: none;
+    width: 200px;
+    height: 200px;
+}
+
+    .ring circle {
+        fill: none;
+        stroke-width: 5;
+    }
+
+.ring-track {
+    stroke: #2a6450;
+}
+
+.ring-approved {
+    stroke: var(--mint);
+}
+
+.ring-pending {
+    stroke: var(--sun);
+}
+
+.ring-rejected {
+    stroke: var(--rose);
+}
+
+.ring-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+    .ring-text strong {
+        font-family: var(--title-font);
+        font-size: 2.6rem;
+        line-height: 1;
+    }
+
+/* Login, sign up, profile and message pages */
+.auth-card {
+    max-width: 520px;
+    border-radius: 24px;
+}
+
+/* Large circles in the background of dark green areas */
+.rings-background {
+    background-color: var(--pine);
+    background-image: repeating-radial-gradient(circle at var(--rings-x, 85%) var(--rings-y, 30%), #114a39 0 70px, var(--pine) 71px 140px);
+    color: #ffffff;
+}
+
+/* ---------- 8. Home page ---------- */
+.hero {
+    padding: 56px 0 210px; /* the space at the bottom is covered by the preview */
+}
+
+    .hero h1 {
+        max-width: 800px;
+        font-size: clamp(2.6rem, 6vw, 4.5rem);
+        line-height: 1.02;
+    }
+
+    .hero p {
+        max-width: 560px;
+        color: var(--on-pine);
+        font-size: 1.25rem;
+    }
+
+/* Sample dashboard that overlaps the hero */
+.preview {
+    margin-top: -160px;
+    padding: 22px;
+    border-radius: 24px;
+    background-color: var(--pale);
+    box-shadow: 0 30px 60px -20px rgba(4, 28, 20, 0.45);
+}
+
+.preview-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+}
+
+.step-picture {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 200px;
+    margin-bottom: 20px;
+    border-radius: 20px;
+    background-color: var(--pale);
+}
+
+.step-box {
+    width: 250px;
+    max-width: 90%;
+    padding: 8px 14px;
+    border: 1.5px solid #a9bdb2;
     border-radius: 12px;
+    background-color: #ffffff;
+    font-weight: 600;
+}
+
+.step-picture .ring {
+    width: 150px;
+    height: 150px;
+}
+
+.step-picture .ring-track {
+    stroke: #cfded5;
+}
+
+.step-picture .ring-approved {
+    stroke: var(--green);
+}
+
+.role-card {
+    height: 100%;
+    padding: 36px 38px;
+    border-radius: 24px;
+}
+
+    .role-card li {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 12px;
+        font-size: 1.05rem;
+    }
+
+.role-member {
+    background-color: var(--mint);
+    color: var(--pine-dark);
+}
+
+.role-treasurer {
+    background-color: var(--pine);
+    color: #ffffff;
+}
+
+    .role-treasurer i {
+        color: var(--mint);
+    }
+
+@media (max-width: 575px) {
+    .panel,
+    .panel-pine,
+    .role-card {
+        padding: 22px 20px;
+    }
+
+    .preview {
+        padding: 12px;
+    }
+
+    .big-number {
+        font-size: 2.3rem;
+    }
 }

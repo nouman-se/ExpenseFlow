@@ -1,0 +1,95 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using ExpenseFlow.Models
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    // Load the logged-in user's record from the database
+    var currentUser = await UserManager.GetUserAsync(User);
+
+    // Show the full name; fall back to the email if no name was saved
+    var displayName = string.IsNullOrWhiteSpace(currentUser?.FullName)
+        ? User.Identity?.Name ?? "User"
+        : currentUser.FullName;
+
+    // First letters of the first two names: "Ayesha Khan" becomes "AK"
+    var names = displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var initials = string.Concat(names.Take(2).Select(n => n[0]));
+
+    var role = User.IsInRole("Treasurer") ? "Treasurer"
+             : User.IsInRole("Member") ? "Member"
+             : "";
+
+    // Used to highlight the link of the page we are on
+    var onDashboard = ViewContext.RouteData.Values["controller"] as string == role && role != "";
+    var onProfile = ViewContext.RouteData.Values["page"] as string == "/Account/Profile";
+}
+
+<!-- Small screens: a top bar with a button that opens the sidebar -->
+<div class="top-nav d-lg-none px-3 d-flex justify-content-between align-items-center">
+    <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">
+        <span class="brand-ring" aria-hidden="true"></span>ExpenseFlow
+    </a>
+    <button type="button" class="btn btn-mint" data-bs-toggle="offcanvas"
+            data-bs-target="#sidebar" aria-controls="sidebar">
+        Menu
+    </button>
+</div>
+
+<!-- "offcanvas-lg": slides in on small screens, always visible on large ones -->
+<div class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="Sidebar">
+    <div class="sidebar">
+        <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">
+            <span class="brand-ring" aria-hidden="true"></span>ExpenseFlow
+        </a>
+
+        <nav aria-label="Main navigation">
+            @if (role == "Treasurer")
+            {
+                <a class="sidebar-link @(onDashboard ? "active" : "")"
+                   asp-area="" asp-controller="Treasurer" asp-action="Index">
+                    <i class="bi bi-grid" aria-hidden="true"></i>Dashboard
+                </a>
+                <a class="sidebar-link" asp-area="" asp-controller="Treasurer" asp-action="Index"
+                   asp-fragment="pending-claims">
+                    <i class="bi bi-receipt" aria-hidden="true"></i>Claims to Review
+                </a>
+            }
+            else if (role == "Member")
+            {
+                <a class="sidebar-link @(onDashboard ? "active" : "")"
+                   asp-area="" asp-controller="Member" asp-action="Index">
+                    <i class="bi bi-grid" aria-hidden="true"></i>Dashboard
+                </a>
+                <a class="sidebar-link" asp-area="" asp-controller="Member" asp-action="Index"
+                   asp-fragment="my-claims">
+                    <i class="bi bi-receipt" aria-hidden="true"></i>My Claims
+                </a>
+            }
+
+            <a class="sidebar-link @(onProfile ? "active" : "")"
+               asp-area="Identity" asp-page="/Account/Profile">
+                <i class="bi bi-person" aria-hidden="true"></i>My Profile
+            </a>
+            <a class="sidebar-link" asp-area="" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-house" aria-hidden="true"></i>Home Page
+            </a>
+        </nav>
+
+        <div class="sidebar-user">
+            <div class="d-flex align-items-center gap-2 px-2 mb-2">
+                <span class="avatar" aria-hidden="true">@initials</span>
+                <div class="lh-sm">
+                    <div class="fw-semibold">@displayName</div>
+                    <small>@role</small>
+                </div>
+            </div>
+
+            <form method="post" asp-area="Identity" asp-page="/Account/Logout"
+                  asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                <button type="submit" class="sidebar-link">
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>Logout
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
