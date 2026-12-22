@@ -5,7 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ExpenseFlow.Controllers
 {
-    // Only users in the "Treasurer" role can open these pages.
+    // Role-based: only users in the "Treasurer" role can open these pages.
+    // Some actions below also have a policy. Then the user must pass BOTH checks.
     [Authorize(Roles = "Treasurer")]
     public class TreasurerController : Controller
     {
@@ -43,6 +44,7 @@ namespace ExpenseFlow.Controllers
         // POST: /Treasurer/Review
         // Called by Ajax ($.ajax) when the treasurer approves or rejects a claim.
         [HttpPost]
+        [Authorize(Policy = Policies.CanReviewExpenses)] // needs the ReviewExpenses permission
         [ValidateAntiForgeryToken] // the request must come from our own form
         public async Task<IActionResult> Review(int id, bool approve, string? reviewNote)
         {
@@ -97,6 +99,7 @@ namespace ExpenseFlow.Controllers
         // GET: /Treasurer/GetBudget
         // Called by Ajax ($.get) to fill the Manage Budget form with the current values.
         [HttpGet]
+        [Authorize(Policy = Policies.CanManageBudget)] // needs the ManageBudget permission
         public async Task<IActionResult> GetBudget()
         {
             var budget = await _budgets.GetAsync();
@@ -111,6 +114,7 @@ namespace ExpenseFlow.Controllers
         // POST: /Treasurer/UpdateBudget
         // Called by Ajax ($.post) when the Manage Budget form is submitted.
         [HttpPost]
+        [Authorize(Policy = Policies.CanManageBudget)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateBudget(ManageBudgetViewModel model)
         {

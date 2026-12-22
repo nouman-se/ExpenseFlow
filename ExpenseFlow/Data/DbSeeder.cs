@@ -1,4 +1,5 @@
-﻿using ExpenseFlow.Models;
+﻿using System.Security.Claims;
+using ExpenseFlow.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -32,9 +33,16 @@ namespace ExpenseFlow.Data
             }
 
             // 2. Demo accounts (the treasurer cannot sign up, so it is created here)
-            await CreateUserAsync(userManager, "treasurer@expenseflow.com", "Society Treasurer", "Treasurer@123", TreasurerRole);
+            var treasurer = await CreateUserAsync(userManager, "treasurer@expenseflow.com", "Society Treasurer", "Treasurer@123", TreasurerRole);
+            var assistant = await CreateUserAsync(userManager, "assistant@expenseflow.com", "Assistant Treasurer", "Treasurer@123", TreasurerRole);
             var nouman = await CreateUserAsync(userManager, "nouman@expenseflow.com", "Muhammad Nouman", "Member@123", MemberRole);
             var ayesha = await CreateUserAsync(userManager, "ayesha@expenseflow.com", "Ayesha Khan", "Member@123", MemberRole);
+
+            // Permissions (Identity claims). Both users have the Treasurer role,
+            // but the assistant can only review expenses, not change the budget.
+            await AddPermissionAsync(userManager, treasurer, Permissions.ReviewExpenses);
+            await AddPermissionAsync(userManager, treasurer, Permissions.ManageBudget);
+            await AddPermissionAsync(userManager, assistant, Permissions.ReviewExpenses);
 
             // 3. Budget (same figure as D1)
             if (!await context.Budgets.AnyAsync())
@@ -124,6 +132,19 @@ namespace ExpenseFlow.Data
             }
 
             return user;
+        }
+
+        // Gives a user one permission, unless they already have it.
+        // It is saved as a row in the AspNetUserClaims table.
+        private static async Task AddPermissionAsync(
+            UserManager<ApplicationUser> userManager, ApplicationUser user, string permission)
+        {
+            var userClaims = await userManager.GetClaimsAsync(user);
+
+            if (!userClaims.Any(c => c.Type == Permissions.ClaimType && c.Value == permission))
+            {
+                await userManager.AddClaimAsync(user, new Claim(Permissions.ClaimType, permission));
+            }
         }
     }
 }

@@ -27,6 +27,18 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
+// Policies: named rules, used as [Authorize(Policy = "...")] in TreasurerController.
+// Each rule checks for one Identity claim: a fact stored about the logged-in user.
+// (Not an ExpenseClaim, which is a request for money.)
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(Policies.CanReviewExpenses, policy =>
+        policy.RequireClaim(Permissions.ClaimType, Permissions.ReviewExpenses));
+
+    options.AddPolicy(Policies.CanManageBudget, policy =>
+        policy.RequireClaim(Permissions.ClaimType, Permissions.ManageBudget));
+});
+
 // Repositories (Dapper): when a class asks for the interface, give it this class.
 // Scoped = one object per web request.
 builder.Services.AddScoped<IExpenseClaimRepository, ExpenseClaimRepository>();

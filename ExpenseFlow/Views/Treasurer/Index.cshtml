@@ -1,6 +1,13 @@
 ﻿@model TreasurerDashboardViewModel
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
 @{
     ViewData["Title"] = "Treasurer Dashboard";
+
+    // Ask the same policies the controller uses, to hide buttons the user may not use.
+    // This is only for a clean page: the real protection is [Authorize] in the controller.
+    bool canReview = (await AuthorizationService.AuthorizeAsync(User, Policies.CanReviewExpenses)).Succeeded;
+    bool canManageBudget = (await AuthorizationService.AuthorizeAsync(User, Policies.CanManageBudget)).Succeeded;
 }
 
 @section Styles {
@@ -14,11 +21,14 @@
         <p class="text-secondary mb-0"><span id="budgetNameText">@Model.BudgetName</span></p>
     </div>
 
-    <button type="button"
-            id="manageBudgetButton"
-            class="btn btn-primary align-self-start align-self-md-center">
-        <i class="bi bi-pencil" aria-hidden="true"></i> Manage Budget
-    </button>
+    @if (canManageBudget)
+    {
+        <button type="button"
+                id="manageBudgetButton"
+                class="btn btn-primary align-self-start align-self-md-center">
+            <i class="bi bi-pencil" aria-hidden="true"></i> Manage Budget
+        </button>
+    }
 }
 
 <p id="budgetMessage" class="action-message" role="status"></p>
@@ -86,16 +96,19 @@
                                 <td class="text-nowrap">@claim.ExpenseDate.ToString("dd MMM yyyy")</td>
                                 <td class="text-end fw-semibold">@claim.Amount.ToString("N0")</td>
                                 <td class="text-end">
-                                    <button type="button"
-                                            class="btn btn-outline-primary review-button"
-                                            data-claim-id="@claim.DisplayId"
-                                            data-id="@claim.Id"
-                                            data-member="@claim.User?.FullName"
-                                            data-title="@claim.Title"
-                                            data-amount="@claim.Amount.ToString("N0")"
-                                            aria-label="Review claim @claim.DisplayId">
-                                        Review
-                                    </button>
+                                    @if (canReview)
+                                    {
+                                        <button type="button"
+                                                class="btn btn-outline-primary review-button"
+                                                data-claim-id="@claim.DisplayId"
+                                                data-id="@claim.Id"
+                                                data-member="@claim.User?.FullName"
+                                                data-title="@claim.Title"
+                                                data-amount="@claim.Amount.ToString("N0")"
+                                                aria-label="Review claim @claim.DisplayId">
+                                            Review
+                                        </button>
+                                    }
                                 </td>
                             </tr>
                         }
@@ -155,41 +168,44 @@
 </div>
 
 <!-- Manage Budget form: a Bootstrap modal, hidden until the button is clicked -->
-<div class="modal fade" id="budgetModal" tabindex="-1"
-     aria-labelledby="budgetModalHeading" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 id="budgetModalHeading" class="modal-title h3">Manage Budget</h2>
-                <button type="button" class="btn-close"
-                        data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
+@if (canManageBudget)
+{
+    <div class="modal fade" id="budgetModal" tabindex="-1"
+         aria-labelledby="budgetModalHeading" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="budgetModalHeading" class="modal-title h3">Manage Budget</h2>
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
 
-            <div class="modal-body">
-                <!-- Each "name" matches a property of ManageBudgetViewModel -->
-                <form id="budgetForm" asp-action="UpdateBudget" method="post">
-                    <div class="mb-3">
-                        <label for="budgetName" class="form-label">Budget Name</label>
-                        <input type="text" id="budgetName" name="Name"
-                               class="form-control" maxlength="100" required />
-                    </div>
+                <div class="modal-body">
+                    <!-- Each "name" matches a property of ManageBudgetViewModel -->
+                    <form id="budgetForm" asp-action="UpdateBudget" method="post">
+                        <div class="mb-3">
+                            <label for="budgetName" class="form-label">Budget Name</label>
+                            <input type="text" id="budgetName" name="Name"
+                                   class="form-control" maxlength="100" required />
+                        </div>
 
-                    <div class="mb-3">
-                        <label for="budgetTotal" class="form-label">Total Budget (PKR)</label>
-                        <input type="number" id="budgetTotal" name="TotalAmount"
-                               class="form-control" min="1" step="1" required />
-                    </div>
+                        <div class="mb-3">
+                            <label for="budgetTotal" class="form-label">Total Budget (PKR)</label>
+                            <input type="number" id="budgetTotal" name="TotalAmount"
+                                   class="form-control" min="1" step="1" required />
+                        </div>
 
-                    <p id="budgetFormError" class="small text-danger" role="alert"></p>
+                        <p id="budgetFormError" class="small text-danger" role="alert"></p>
 
-                    <button type="submit" id="saveBudgetButton" class="btn btn-primary w-100">
-                        Save Budget
-                    </button>
-                </form>
+                        <button type="submit" id="saveBudgetButton" class="btn btn-primary w-100">
+                            Save Budget
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
-</div>
+}
 
 @section Scripts {
     <script src="~/js/treasurer-dashboard.js" asp-append-version="true"></script>
