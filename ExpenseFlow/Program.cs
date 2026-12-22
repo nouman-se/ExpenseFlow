@@ -1,4 +1,5 @@
 using ExpenseFlow.Data;
+using ExpenseFlow.Middleware;
 using ExpenseFlow.Models;
 using ExpenseFlow.Repositories;
 using Microsoft.AspNetCore.Identity;
@@ -78,6 +79,10 @@ using (var scope = app.Services.CreateScope())
 }
 
 // ---------- HTTP request pipeline ----------
+// Our own middleware. It is first, so it sees every request before the others
+// and every response after them, and it can measure the full time.
+app.UseMiddleware<RequestLoggingMiddleware>();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
