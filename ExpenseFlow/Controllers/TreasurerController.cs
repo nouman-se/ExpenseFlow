@@ -68,6 +68,23 @@ namespace ExpenseFlow.Controllers
                 return BadRequest(new { message = "The note can have at most 300 characters." });
             }
 
+            // A claim can only be approved if the remaining budget covers it
+            if (approve)
+            {
+                var claim = await _claims.GetByIdAsync(id);
+                var budget = await _budgets.GetAsync();
+                decimal remaining = (budget?.TotalAmount ?? 0) - await _claims.GetApprovedTotalAsync();
+
+                // Already reviewed claims are handled by ReviewAsync below
+                if (claim != null && claim.Status == ClaimStatus.Pending && claim.Amount > remaining)
+                {
+                    return BadRequest(new
+                    {
+                        message = $"This claim is PKR {claim.Amount:N0}, but only PKR {remaining:N0} of the budget remains."
+                    });
+                }
+            }
+
             // The note is optional when approving
             if (string.IsNullOrEmpty(reviewNote))
             {

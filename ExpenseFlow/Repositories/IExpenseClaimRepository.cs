@@ -8,6 +8,7 @@ namespace ExpenseFlow.Repositories
     {
         Task<List<ExpenseClaim>> GetByUserAsync(string userId);
         Task<List<ExpenseClaim>> GetPendingAsync();
+        Task<ExpenseClaim?> GetByIdAsync(int id);
         Task<decimal> GetApprovedTotalAsync();
         Task<int> AddAsync(ExpenseClaim claim);
         Task<bool> ReviewAsync(int id, ClaimStatus status, string? reviewNote);

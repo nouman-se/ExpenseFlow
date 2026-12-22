@@ -54,6 +54,15 @@ namespace ExpenseFlow.Repositories
             return claims.ToList();
         }
 
+        // One claim, or null if it does not exist
+        public async Task<ExpenseClaim?> GetByIdAsync(int id)
+        {
+            const string sql = "SELECT * FROM ExpenseClaims WHERE Id = @Id";
+
+            using var connection = new SqlConnection(_connectionString);
+            return await connection.QueryFirstOrDefaultAsync<ExpenseClaim>(sql, new { Id = id });
+        }
+
         // Sum of all approved claims (0 if there are none)
         public async Task<decimal> GetApprovedTotalAsync()
         {
