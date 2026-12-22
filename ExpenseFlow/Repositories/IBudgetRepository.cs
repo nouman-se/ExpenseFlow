@@ -2,10 +2,9 @@
 
 namespace ExpenseFlow.Repositories
 {
-    // The list of things we can do with the budget.
-    public interface IBudgetRepository
+    // The common actions from IRepository, plus one that only the budget needs.
+    public interface IBudgetRepository : IRepository<Budget>
     {
         Task<Budget?> GetAsync();
-        Task<bool> UpdateAsync(Budget budget);
     }
 }

@@ -2,9 +2,8 @@
 
 namespace ExpenseFlow.Repositories
 {
-    // The list of things we can do with categories.
-    public interface ICategoryRepository
+    // Categories only need the common actions from IRepository.
+    public interface ICategoryRepository : IRepository<Category>
     {
-        Task<List<Category>> GetAllAsync();
     }
 }

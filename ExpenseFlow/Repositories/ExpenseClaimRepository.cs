@@ -1,19 +1,15 @@
 ﻿using Dapper;
 using ExpenseFlow.Models;
-using Microsoft.Data.SqlClient;
 
 namespace ExpenseFlow.Repositories
 {
-    // Runs the SQL for expense claims using Dapper.
-    public class ExpenseClaimRepository : IExpenseClaimRepository
+    // The common CRUD comes from Repository<ExpenseClaim>.
+    // Only the special queries for claims are written here.
+    public class ExpenseClaimRepository : Repository<ExpenseClaim>, IExpenseClaimRepository
     {
-        private readonly string _connectionString;
-
-        // ASP.NET Core passes in the settings from appsettings.json
         public ExpenseClaimRepository(IConfiguration configuration)
+            : base(configuration, "ExpenseClaims")
         {
-            _connectionString = configuration.GetConnectionString("DefaultConnection")
-                ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
         }
 
         // One member's claims, newest first
@@ -23,7 +19,7 @@ namespace ExpenseFlow.Repositories
                                  WHERE UserId = @UserId
                                  ORDER BY Id DESC";
 
-            using var connection = new SqlConnection(_connectionString);
+            using var connection = CreateConnection();
             var claims = await connection.QueryAsync<ExpenseClaim>(sql, new { UserId = userId });
             return claims.ToList();
         }
@@ -37,7 +33,7 @@ namespace ExpenseFlow.Repositories
                                  WHERE c.Status = @Status
                                  ORDER BY c.Id DESC";
 
-            using var connection = new SqlConnection(_connectionString);
+            using var connection = CreateConnection();
 
             // Each row holds a claim AND a user. Dapper starts the user
             // at the second "Id" column (splitOn), then we join the two objects.
@@ -54,15 +50,6 @@ namespace ExpenseFlow.Repositories
             return claims.ToList();
         }
 
-        // One claim, or null if it does not exist
-        public async Task<ExpenseClaim?> GetByIdAsync(int id)
-        {
-            const string sql = "SELECT * FROM ExpenseClaims WHERE Id = @Id";
-
-            using var connection = new SqlConnection(_connectionString);
-            return await connection.QueryFirstOrDefaultAsync<ExpenseClaim>(sql, new { Id = id });
-        }
-
         // Sum of all approved claims (0 if there are none)
         public async Task<decimal> GetApprovedTotalAsync()
         {
@@ -70,23 +57,8 @@ namespace ExpenseFlow.Repositories
                                  FROM ExpenseClaims
                                  WHERE Status = @Status";
 
-            using var connection = new SqlConnection(_connectionString);
+            using var connection = CreateConnection();
             return await connection.ExecuteScalarAsync<decimal>(sql, new { Status = ClaimStatus.Approved });
-        }
-
-        // Saves a new claim and returns the Id the database gave it
-        public async Task<int> AddAsync(ExpenseClaim claim)
-        {
-            const string sql = @"INSERT INTO ExpenseClaims
-                                     (Title, Category, Amount, ExpenseDate, Description,
-                                      Status, ReviewNote, SubmittedAt, UserId)
-                                 OUTPUT INSERTED.Id
-                                 VALUES
-                                     (@Title, @Category, @Amount, @ExpenseDate, @Description,
-                                      @Status, @ReviewNote, @SubmittedAt, @UserId)";
-
-            using var connection = new SqlConnection(_connectionString);
-            return await connection.ExecuteScalarAsync<int>(sql, claim);
         }
 
         // Approves or rejects a claim. Only a Pending claim can be reviewed,
@@ -97,7 +69,7 @@ namespace ExpenseFlow.Repositories
                                  SET Status = @Status, ReviewNote = @ReviewNote
                                  WHERE Id = @Id AND Status = @Pending";
 
-            using var connection = new SqlConnection(_connectionString);
+            using var connection = CreateConnection();
             int rows = await connection.ExecuteAsync(sql, new
             {
                 Id = id,
