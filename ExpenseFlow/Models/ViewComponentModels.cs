@@ -11,6 +11,7 @@
 
         // Which link to highlight
         public bool OnDashboard { get; set; }
+        public bool OnCategories { get; set; }
         public bool OnProfile { get; set; }
     }
 

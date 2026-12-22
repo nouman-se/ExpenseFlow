@@ -32,9 +32,14 @@ namespace ExpenseFlow.ViewComponents
             var names = displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             var initials = string.Concat(names.Take(2).Select(n => n[0]));
 
-            var role = User.IsInRole("Treasurer") ? "Treasurer"
+            var role = User.IsInRole("Admin") ? "Admin"
+                     : User.IsInRole("Treasurer") ? "Treasurer"
                      : User.IsInRole("Member") ? "Member"
                      : "";
+
+            // The page we are on, used to highlight its link
+            var controller = RouteData.Values["controller"] as string;
+            var action = RouteData.Values["action"] as string;
 
             var model = new SidebarViewModel
             {
@@ -42,8 +47,9 @@ namespace ExpenseFlow.ViewComponents
                 Initials = initials,
                 Role = role,
 
-                // Used to highlight the link of the page we are on
-                OnDashboard = role != "" && RouteData.Values["controller"] as string == role,
+                // Each role's dashboard is the Index action of the controller with the same name
+                OnDashboard = role != "" && controller == role && action == "Index",
+                OnCategories = controller == "Admin" && action == "Categories",
                 OnProfile = RouteData.Values["page"] as string == "/Account/Profile"
             };
 

@@ -15,7 +15,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-// Identity: our ApplicationUser, no email confirmation, and roles (Member / Treasurer).
+// Identity: our ApplicationUser, no email confirmation, and roles (Member / Treasurer / Admin).
 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 {
     options.SignIn.RequireConfirmedAccount = false;
@@ -26,6 +26,13 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 })
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
+
+// The login cookie remembers the user's role and permissions. Compare it with the database
+// every minute (the default is 30), so changes made by the admin take effect quickly.
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.FromMinutes(1);
+});
 
 // Policies: named rules, used as [Authorize(Policy = "...")] in TreasurerController.
 // Each rule checks for one Identity claim: a fact stored about the logged-in user.

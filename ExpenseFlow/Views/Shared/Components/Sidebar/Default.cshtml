@@ -19,7 +19,14 @@
         </a>
 
         <nav aria-label="Main navigation">
-            @if (Model.Role == "Treasurer")
+            @if (Model.Role == "Admin")
+            {
+                <a class="sidebar-link @(Model.OnDashboard ? "active" : "")"
+                   asp-area="" asp-controller="Admin" asp-action="Index">
+                    <i class="bi bi-people" aria-hidden="true"></i>Users
+                </a>
+            }
+            else if (Model.Role == "Treasurer")
             {
                 <a class="sidebar-link @(Model.OnDashboard ? "active" : "")"
                    asp-area="" asp-controller="Treasurer" asp-action="Index">

@@ -3,13 +3,14 @@
     ViewData["Title"] = "Account locked";
 }
 
-<!-- Login sends the user here after too many wrong passwords -->
+<!-- Login sends the user here after too many wrong passwords,
+     or when an admin locked the account -->
 <div class="panel auth-card mx-auto text-center py-5">
     <i class="bi bi-lock display-3" aria-hidden="true"></i>
     <h1 class="mt-3">Account locked</h1>
     <p class="text-secondary mb-4">
-        Too many wrong passwords were entered.
-        Please wait 5 minutes, then try again.
+        This happens after too many wrong passwords. Please wait 5 minutes,
+        then try again. If it stays locked, contact your administrator.
     </p>
 
     <a asp-page="./Login" class="btn btn-primary">Back to Log In</a>

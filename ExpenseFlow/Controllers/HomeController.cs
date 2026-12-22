@@ -25,6 +25,11 @@ namespace ExpenseFlow.Controllers
         [Authorize]
         public IActionResult Dashboard()
         {
+            if (User.IsInRole("Admin"))
+            {
+                return RedirectToAction("Index", "Admin");
+            }
+
             if (User.IsInRole("Treasurer"))
             {
                 return RedirectToAction("Index", "Treasurer");

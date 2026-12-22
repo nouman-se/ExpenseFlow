@@ -12,6 +12,7 @@ namespace ExpenseFlow.Data
     {
         public const string MemberRole = "Member";
         public const string TreasurerRole = "Treasurer";
+        public const string AdminRole = "Admin";
 
         public static async Task SeedAsync(IServiceProvider services)
         {
@@ -24,7 +25,7 @@ namespace ExpenseFlow.Data
             await context.Database.MigrateAsync();
 
             // 1. Roles
-            foreach (var role in new[] { MemberRole, TreasurerRole })
+            foreach (var role in new[] { MemberRole, TreasurerRole, AdminRole })
             {
                 if (!await roleManager.RoleExistsAsync(role))
                 {
@@ -32,17 +33,26 @@ namespace ExpenseFlow.Data
                 }
             }
 
-            // 2. Demo accounts (the treasurer cannot sign up, so it is created here)
-            var treasurer = await CreateUserAsync(userManager, "treasurer@expenseflow.com", "Society Treasurer", "Treasurer@123", TreasurerRole);
-            var assistant = await CreateUserAsync(userManager, "assistant@expenseflow.com", "Assistant Treasurer", "Treasurer@123", TreasurerRole);
-            var nouman = await CreateUserAsync(userManager, "nouman@expenseflow.com", "Muhammad Nouman", "Member@123", MemberRole);
-            var ayesha = await CreateUserAsync(userManager, "ayesha@expenseflow.com", "Ayesha Khan", "Member@123", MemberRole);
+            // 2. Demo accounts with their roles and permissions.
+            // This runs only while the app has no admin yet. After that, the admin decides
+            // about roles and permissions, and a restart must not undo those decisions.
+            var admins = await userManager.GetUsersInRoleAsync(AdminRole);
+            if (admins.Count == 0)
+            {
+                var treasurer = await CreateUserAsync(userManager, "treasurer@expenseflow.com", "Society Treasurer", "Treasurer@123", TreasurerRole);
+                var assistant = await CreateUserAsync(userManager, "assistant@expenseflow.com", "Assistant Treasurer", "Treasurer@123", TreasurerRole);
+                await CreateUserAsync(userManager, "nouman@expenseflow.com", "Muhammad Nouman", "Member@123", MemberRole);
+                await CreateUserAsync(userManager, "ayesha@expenseflow.com", "Ayesha Khan", "Member@123", MemberRole);
 
-            // Permissions (Identity claims). Both users have the Treasurer role,
-            // but the assistant can only review expenses, not change the budget.
-            await AddPermissionAsync(userManager, treasurer, Permissions.ReviewExpenses);
-            await AddPermissionAsync(userManager, treasurer, Permissions.ManageBudget);
-            await AddPermissionAsync(userManager, assistant, Permissions.ReviewExpenses);
+                // Permissions (Identity claims). Both users have the Treasurer role,
+                // but the assistant can only review expenses, not change the budget.
+                await AddPermissionAsync(userManager, treasurer, Permissions.ReviewExpenses);
+                await AddPermissionAsync(userManager, treasurer, Permissions.ManageBudget);
+                await AddPermissionAsync(userManager, assistant, Permissions.ReviewExpenses);
+
+                // The admin comes last: if something above fails, the next start tries again
+                await CreateUserAsync(userManager, "admin@expenseflow.com", "System Admin", "Admin@123", AdminRole);
+            }
 
             // 3. Budget (same figure as D1)
             if (!await context.Budgets.AnyAsync())
@@ -56,7 +66,9 @@ namespace ExpenseFlow.Data
             }
 
             // 4. Expense claims (same sample data as D1)
-            if (!await context.ExpenseClaims.AnyAsync())
+            var nouman = await userManager.FindByEmailAsync("nouman@expenseflow.com");
+            var ayesha = await userManager.FindByEmailAsync("ayesha@expenseflow.com");
+            if (nouman != null && ayesha != null && !await context.ExpenseClaims.AnyAsync())
             {
                 var claims = new List<ExpenseClaim>
                 {
