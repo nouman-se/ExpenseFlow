@@ -33,6 +33,10 @@ builder.Services.AddScoped<IExpenseClaimRepository, ExpenseClaimRepository>();
 builder.Services.AddScoped<IBudgetRepository, BudgetRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 
+// In-memory cache: keeps data in the server's RAM so we do not ask the database every time.
+// Used by CategoryRepository.
+builder.Services.AddMemoryCache();
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

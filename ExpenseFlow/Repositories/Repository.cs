@@ -5,6 +5,7 @@ namespace ExpenseFlow.Repositories
 {
     // The common CRUD code, written once for every table, using Dapper.
     // It is abstract: we never create it directly, other repositories inherit it.
+    // "virtual" methods can be changed (overridden) by a child, as CategoryRepository does.
     public abstract class Repository<T> : IRepository<T> where T : class
     {
         private readonly string _connectionString;
@@ -35,7 +36,7 @@ namespace ExpenseFlow.Repositories
         }
 
         // READ: all rows
-        public async Task<List<T>> GetAllAsync()
+        public virtual async Task<List<T>> GetAllAsync()
         {
             string sql = $"SELECT * FROM {_tableName} ORDER BY Id";
 
@@ -54,7 +55,7 @@ namespace ExpenseFlow.Repositories
         }
 
         // CREATE: saves a new row and returns the Id the database gave it
-        public async Task<int> AddAsync(T item)
+        public virtual async Task<int> AddAsync(T item)
         {
             // For Budget this gives: Name, TotalAmount  and  @Name, @TotalAmount
             string columns = string.Join(", ", _columns);
@@ -67,7 +68,7 @@ namespace ExpenseFlow.Repositories
         }
 
         // UPDATE: saves every column of the row. Returns false if it does not exist.
-        public async Task<bool> UpdateAsync(T item)
+        public virtual async Task<bool> UpdateAsync(T item)
         {
             // For Budget this gives: Name = @Name, TotalAmount = @TotalAmount
             string changes = string.Join(", ", _columns.Select(c => $"{c} = @{c}"));
@@ -80,7 +81,7 @@ namespace ExpenseFlow.Repositories
         }
 
         // DELETE: removes one row. Returns false if it does not exist.
-        public async Task<bool> DeleteAsync(int id)
+        public virtual async Task<bool> DeleteAsync(int id)
         {
             string sql = $"DELETE FROM {_tableName} WHERE Id = @Id";
 
