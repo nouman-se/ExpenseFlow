@@ -1,19 +1,76 @@
 ﻿/* Styles used only by the Member and Treasurer dashboards.
    Loaded through the "Styles" section in _Layout.cshtml. */
 
-/* Shared dashboard cards and panels */
-.summary-card,
-.dashboard-panel {
-    border: 1px solid #e2e8f0;
+/* Message after an Ajax action, e.g. "Claim EF-108 was submitted." */
+.action-message {
+    padding: 12px 18px;
+    border-radius: 12px;
+    background-color: #d3f3e0;
+    color: #0c5a38;
+    font-weight: 600;
+}
+
+    /* No message yet: show nothing */
+    .action-message:empty {
+        display: none;
+    }
+
+/* Tables inside the white panels */
+.claims-table {
+    min-width: 820px; /* small screens scroll the table sideways */
+}
+
+    .claims-table th,
+    .claims-table td {
+        padding: 14px 12px;
+    }
+
+    .claims-table thead th {
+        color: var(--muted);
+        font-size: 0.875rem;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .claims-table tbody tr:last-child > * {
+        border-bottom: 0;
+    }
+
+/* Square with the icon of the expense category */
+.category-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background-color: var(--pale);
+    color: var(--pine);
+    font-size: 1.2rem;
+}
+
+/* Horizontal bars */
+.bar {
+    height: 12px;
+    border-radius: 6px;
+    background-color: var(--pale);
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    background-color: var(--green);
+}
+
+.bar-fill-pending {
+    background-color: var(--sun);
+}
+
+/* The claim shown at the top of the Review pop-up */
+.claim-box {
+    padding: 16px 20px;
     border-radius: 16px;
-}
-
-.summary-card {
-    border-top: 4px solid #2454a6;
-}
-
-/* Comfortable spacing inside dashboard tables */
-.dashboard-panel .table th,
-.dashboard-panel .table td {
-    padding: 16px 12px;
+    background-color: var(--pale);
 }

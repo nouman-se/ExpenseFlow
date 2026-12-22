@@ -1,6 +1,18 @@
 ﻿@model TreasurerDashboardViewModel
 @{
     ViewData["Title"] = "Treasurer Dashboard";
+
+    // An amount as a percentage of the total budget, always from 0 to 100
+    int PercentOfBudget(decimal amount) =>
+        Model.TotalBudget > 0
+            ? (int)Math.Clamp(Math.Round(amount / Model.TotalBudget * 100), 0, 100)
+            : 0;
+
+    // The pending part of the ring starts where the approved part ends
+    int pendingPercent = Math.Min(PercentOfBudget(Model.PendingAmount), 100 - Model.UsedPercent);
+
+    // What would be left if every pending claim was approved
+    decimal remainingAfterAll = Model.RemainingBudget - Model.PendingAmount;
 }
 
 @section Styles {
@@ -10,189 +22,195 @@
 <!-- Heading and button: the layout places these at the top of the page -->
 @section PageHeader {
     <div>
-        <p class="eyebrow mb-2">TREASURER WORKSPACE</p>
-        <h1 class="h2 fw-bold">Organization overview</h1>
-        <p class="text-secondary mb-0">
-            Review member claims and keep <span id="budgetNameText">@Model.BudgetName</span> in view.
-        </p>
+        <h1 class="mb-1">Organization overview</h1>
+        <p class="text-secondary mb-0"><span id="budgetNameText">@Model.BudgetName</span></p>
     </div>
 
     <button type="button"
             id="manageBudgetButton"
             class="btn btn-primary align-self-start align-self-md-center">
-        Manage Budget
+        <i class="bi bi-pencil" aria-hidden="true"></i> Manage Budget
     </button>
 }
 
-<div class="pb-5">
-    <div class="container">
-        <p id="budgetMessage" class="small text-primary" role="status"></p>
+<p id="budgetMessage" class="action-message" role="status"></p>
 
-        <!-- Ajax reloads everything inside this div after a claim is reviewed -->
-        <div id="dashboardContent">
-            <!-- Organization summary (calculated from the database) -->
-            <section aria-labelledby="summaryHeading" class="mb-4">
-                <h2 id="summaryHeading" class="h5 mb-3">Organization summary</h2>
+<!-- Ajax reloads everything inside this div after a claim is reviewed -->
+<div id="dashboardContent">
+    <div class="row g-4 mb-4">
 
-                <div class="row g-3">
-                    <div class="col-sm-6 col-lg-3">
-                        <div class="card summary-card h-100">
-                            <div class="card-body p-4">
-                                <p class="text-secondary mb-2">Total Budget</p>
-                                <p class="h3 fw-bold mb-1">PKR @Model.TotalBudget.ToString("N0")</p>
-                                <p class="small text-secondary mb-0">Allocated to the organization</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-sm-6 col-lg-3">
-                        <div class="card summary-card h-100">
-                            <div class="card-body p-4">
-                                <p class="text-secondary mb-2">Approved Expenses</p>
-                                <p class="h3 fw-bold mb-1">PKR @Model.ApprovedTotal.ToString("N0")</p>
-                                <p class="small text-secondary mb-0">Across all members</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-sm-6 col-lg-3">
-                        <div class="card summary-card h-100">
-                            <div class="card-body p-4">
-                                <p class="text-secondary mb-2">Remaining Budget</p>
-                                <p class="h3 fw-bold mb-1">PKR @Model.RemainingBudget.ToString("N0")</p>
-                                <p class="small text-secondary mb-0">After approved expenses</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-sm-6 col-lg-3">
-                        <div class="card summary-card h-100">
-                            <div class="card-body p-4">
-                                <p class="text-secondary mb-2">Pending Claims</p>
-                                <p class="h3 fw-bold mb-1">@Model.PendingCount</p>
-                                <p class="small text-secondary mb-0">
-                                    PKR @Model.PendingAmount.ToString("N0") awaiting review
-                                </p>
-                            </div>
-                        </div>
+        <!-- Budget summary (calculated from the database) -->
+        <div class="col-xl-8">
+            <section id="budget-overview" class="panel-pine h-100 d-flex flex-wrap align-items-center gap-4"
+                     aria-label="Budget summary">
+                <div class="ring">
+                    <!-- Each circle is 100 long, so "25 100" draws 25% of the ring.
+                         stroke-dashoffset moves the start to where the last part ended. -->
+                    <svg viewBox="0 0 42 42" aria-hidden="true">
+                        <g transform="rotate(-90 21 21)">
+                            <circle class="ring-track" cx="21" cy="21" r="16" />
+                            <circle class="ring-approved" cx="21" cy="21" r="16" pathLength="100"
+                                    stroke-dasharray="@Model.UsedPercent 100" />
+                            <circle class="ring-pending" cx="21" cy="21" r="16" pathLength="100"
+                                    stroke-dasharray="@pendingPercent 100"
+                                    stroke-dashoffset="-@Model.UsedPercent" />
+                        </g>
+                    </svg>
+                    <div class="ring-text">
+                        <strong>@(100 - Model.UsedPercent)%</strong>
+                        <span class="soft">of budget left</span>
                     </div>
                 </div>
-            </section>
 
-            <!-- Budget utilization -->
-            <section id="budget-overview" aria-labelledby="budgetHeading" class="mb-5">
-                <div class="card dashboard-panel">
-                    <div class="card-body p-4">
-                        <h2 id="budgetHeading" class="h5 fw-bold">Budget utilization</h2>
+                <div class="flex-grow-1">
+                    <div class="soft">Remaining budget</div>
+                    <div class="big-number">PKR @Model.RemainingBudget.ToString("N0")</div>
+                    <div class="soft mb-3">of PKR @Model.TotalBudget.ToString("N0") in total</div>
 
-                        <div class="d-flex justify-content-between flex-wrap gap-2 small mb-2">
-                            <span>@Model.UsedPercent% used by approved expenses</span>
-                            <span>@(100 - Model.UsedPercent)% remaining</span>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="soft"><span class="dot dot-approved"></span>Approved</div>
+                            <div class="h4 mb-0">PKR @Model.ApprovedTotal.ToString("N0")</div>
+                            <div class="small soft">@Model.UsedPercent% of the budget</div>
                         </div>
-
-                        <div class="progress"
-                             role="progressbar"
-                             aria-label="Budget used by approved expenses"
-                             aria-valuenow="@Model.UsedPercent"
-                             aria-valuemin="0"
-                             aria-valuemax="100">
-                            <div class="progress-bar" style="width: @Model.UsedPercent%;"></div>
-                        </div>
-
-                        <p class="small text-secondary mt-3 mb-0">
-                            Remaining budget = total budget − approved expenses.
-                            Pending and rejected claims are not deducted.
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Pending claims (one table row per database row) -->
-            <section id="pending-claims" aria-labelledby="pendingHeading">
-                <div class="card dashboard-panel">
-                    <div class="card-body p-4">
-                        <h2 id="pendingHeading" class="h5 fw-bold">Claims awaiting review</h2>
-                        <p class="small text-secondary mb-4">
-                            Review the expense details before making a decision.
-                        </p>
-
-                        <p id="reviewMessage" class="small text-primary" role="status"></p>
-
-                        @if (Model.PendingClaims.Count == 0)
-                        {
-                            <p class="text-secondary mb-0">No claims are waiting for review.</p>
-                        }
-                        else
-                        {
-                            <div class="table-responsive">
-                                <table class="table align-middle mb-0">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th scope="col">Claim ID</th>
-                                            <th scope="col">Member</th>
-                                            <th scope="col">Expense</th>
-                                            <th scope="col">Expense Date</th>
-                                            <th scope="col" class="text-end">Amount (PKR)</th>
-                                            <th scope="col">Status</th>
-                                            <th scope="col">Action</th>
-                                        </tr>
-                                    </thead>
-
-                                    <tbody>
-                                        @foreach (var claim in Model.PendingClaims)
-                                        {
-                                            <tr>
-                                                <th scope="row" class="text-nowrap">@claim.DisplayId</th>
-                                                <td>@claim.User?.FullName</td>
-                                                <td>
-                                                    @claim.Title
-                                                    <span class="d-block small text-secondary">
-                                                        @claim.Category · @claim.Description
-                                                    </span>
-                                                </td>
-                                                <td class="text-nowrap">@claim.ExpenseDate.ToString("dd MMM yyyy")</td>
-                                                <td class="text-end">@claim.Amount.ToString("N0")</td>
-                                                <td><span class="badge text-bg-warning">@claim.Status</span></td>
-                                                <td>
-                                                    <button type="button"
-                                                            class="btn btn-outline-primary btn-sm review-button"
-                                                            data-claim-id="@claim.DisplayId"
-                                                            data-id="@claim.Id"
-                                                            data-member="@claim.User?.FullName"
-                                                            data-title="@claim.Title"
-                                                            data-amount="@claim.Amount.ToString("N0")"
-                                                            aria-label="Review claim @claim.DisplayId">
-                                                        Review
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        }
-                                    </tbody>
-                                </table>
+                        <div class="col-sm-6">
+                            <div class="soft"><span class="dot dot-pending"></span>Pending</div>
+                            <div class="h4 mb-0">PKR @Model.PendingAmount.ToString("N0")</div>
+                            <div class="small soft">
+                                @Model.PendingCount @(Model.PendingCount == 1 ? "claim" : "claims"), not deducted
                             </div>
-                        }
+                        </div>
                     </div>
                 </div>
             </section>
         </div>
+
+        <!-- Budget now, compared with approving every pending claim -->
+        <div class="col-xl-4">
+            <section class="panel h-100" aria-labelledby="previewHeading">
+                <h2 id="previewHeading" class="h4 mb-1">If you approve everything</h2>
+                <p class="text-secondary">What the pending claims would do to the budget.</p>
+
+                <div class="d-flex justify-content-between mb-1">
+                    <span>Remaining now</span>
+                    <span class="fw-semibold">PKR @Model.RemainingBudget.ToString("N0")</span>
+                </div>
+                <div class="bar mb-3">
+                    <div class="bar-fill" style="width: @PercentOfBudget(Model.RemainingBudget)%;"></div>
+                </div>
+
+                @if (remainingAfterAll >= 0)
+                {
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>After approving all</span>
+                        <span class="fw-semibold">PKR @remainingAfterAll.ToString("N0")</span>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-fill bar-fill-pending" style="width: @PercentOfBudget(remainingAfterAll)%;"></div>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-danger mb-0">
+                        The pending claims are PKR @((-remainingAfterAll).ToString("N0"))
+                        more than the remaining budget, so you cannot approve all of them.
+                    </p>
+                }
+            </section>
+        </div>
     </div>
+
+    <!-- Pending claims (one table row per database row) -->
+    <section id="pending-claims" class="panel" aria-labelledby="pendingHeading">
+        <h2 id="pendingHeading" class="h4 mb-1">Claims awaiting review</h2>
+        <p class="text-secondary">Check the expense details before making a decision.</p>
+
+        <p id="reviewMessage" class="action-message" role="status"></p>
+
+        @if (Model.PendingClaims.Count == 0)
+        {
+            <p class="mb-0">No claims are waiting for review.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 claims-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Claim ID</th>
+                            <th scope="col">Member</th>
+                            <th scope="col">Expense</th>
+                            <th scope="col">Expense Date</th>
+                            <th scope="col" class="text-end">Amount (PKR)</th>
+                            <th scope="col" class="text-end">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var claim in Model.PendingClaims)
+                        {
+                            // First letters of the first two names: "Ayesha Khan" becomes "AK"
+                            var memberName = claim.User?.FullName ?? "";
+                            var names = memberName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                            var initials = string.Concat(names.Take(2).Select(n => n[0]));
+
+                            <tr>
+                                <th scope="row" class="text-nowrap fw-normal text-secondary">@claim.DisplayId</th>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="avatar" aria-hidden="true">@initials</span>
+                                        <span>@memberName</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <partial name="_CategoryIcon" model="claim.Category" />
+                                        <div>
+                                            <div class="fw-semibold">@claim.Title</div>
+                                            <div class="small text-secondary">@claim.Description</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-nowrap">@claim.ExpenseDate.ToString("dd MMM yyyy")</td>
+                                <td class="text-end fw-semibold">@claim.Amount.ToString("N0")</td>
+                                <td class="text-end">
+                                    <button type="button"
+                                            class="btn btn-outline-primary review-button"
+                                            data-claim-id="@claim.DisplayId"
+                                            data-id="@claim.Id"
+                                            data-member="@claim.User?.FullName"
+                                            data-title="@claim.Title"
+                                            data-amount="@claim.Amount.ToString("N0")"
+                                            aria-label="Review claim @claim.DisplayId">
+                                        Review
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
 </div>
 
 <!-- Review form: a Bootstrap modal, hidden until a Review button is clicked -->
 <div class="modal fade" id="reviewModal" tabindex="-1"
      aria-labelledby="reviewHeading" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 id="reviewHeading" class="modal-title h5 fw-bold">Review Claim</h2>
+                <h2 id="reviewHeading" class="modal-title h3">Review Claim</h2>
                 <button type="button" class="btn-close"
                         data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
             <div class="modal-body">
                 <!-- JavaScript fills these from the clicked row -->
-                <p class="fw-bold mb-1" id="reviewClaimTitle"></p>
-                <p class="text-secondary" id="reviewClaimDetails"></p>
+                <div class="claim-box mb-3">
+                    <p class="fw-bold fs-5 mb-0" id="reviewClaimTitle"></p>
+                    <p class="text-secondary mb-0" id="reviewClaimDetails"></p>
+                </div>
 
                 <!-- asp-action also adds the hidden anti-forgery token -->
                 <form id="reviewForm" asp-action="Review" method="post">
@@ -209,13 +227,13 @@
                     <p id="reviewFormError" class="small text-danger" role="alert"></p>
 
                     <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-success flex-fill decision-button"
-                                data-approve="true">
-                            Approve
-                        </button>
-                        <button type="button" class="btn btn-danger flex-fill decision-button"
+                        <button type="button" class="btn btn-outline-danger flex-fill decision-button"
                                 data-approve="false">
-                            Reject
+                            <i class="bi bi-x-lg" aria-hidden="true"></i> Reject
+                        </button>
+                        <button type="button" class="btn btn-primary flex-fill decision-button"
+                                data-approve="true">
+                            <i class="bi bi-check-lg" aria-hidden="true"></i> Approve
                         </button>
                     </div>
                 </form>
@@ -227,10 +245,10 @@
 <!-- Manage Budget form: a Bootstrap modal, hidden until the button is clicked -->
 <div class="modal fade" id="budgetModal" tabindex="-1"
      aria-labelledby="budgetModalHeading" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 id="budgetModalHeading" class="modal-title h5 fw-bold">Manage Budget</h2>
+                <h2 id="budgetModalHeading" class="modal-title h3">Manage Budget</h2>
                 <button type="button" class="btn-close"
                         data-bs-dismiss="modal" aria-label="Close"></button>
             </div>

@@ -1,6 +1,22 @@
 ﻿@model MemberDashboardViewModel
 @{
     ViewData["Title"] = "Member Dashboard";
+
+    // Size of each ring part, in percent of the total amount.
+    // Whole numbers are enough; "total > 0" avoids dividing by zero.
+    int Percent(decimal amount) =>
+        Model.TotalAmount > 0 ? (int)Math.Round(amount / Model.TotalAmount * 100) : 0;
+
+    int approvedPercent = Percent(Model.ApprovedAmount);
+    int pendingPercent = Percent(Model.PendingAmount);
+    int rejectedPercent = Percent(Model.RejectedAmount);
+
+    // Total amount per category, largest first
+    var categoryTotals = Model.Claims
+        .GroupBy(c => c.Category)
+        .Select(g => new { Name = g.Key, Total = g.Sum(c => c.Amount) })
+        .OrderByDescending(c => c.Total)
+        .ToList();
 }
 
 @section Styles {
@@ -10,163 +26,168 @@
 <!-- Heading and button: the layout places these at the top of the page -->
 @section PageHeader {
     <div>
-        <p class="eyebrow mb-2">MEMBER WORKSPACE</p>
-        <h1 class="h2 fw-bold">Welcome, @Model.FullName</h1>
-        <p class="text-secondary mb-0">
-            Keep track of your expenses and approval decisions.
-        </p>
+        <h1 class="mb-1">Welcome, @Model.FullName</h1>
+        <p class="text-secondary mb-0">Track your expenses and the decisions on them.</p>
     </div>
 
     <button type="button"
             id="newClaimButton"
             class="btn btn-primary align-self-start align-self-md-center">
-        + New Claim
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> New Claim
     </button>
 }
 
-<div class="pb-5">
-    <div class="container">
-        <p id="claimMessage" class="small text-primary" role="status"></p>
+<p id="claimMessage" class="action-message" role="status"></p>
 
-        <!-- Ajax reloads everything inside this div after a new claim is saved -->
-        <div id="dashboardContent">
-            <!-- Claim summary (calculated from the database) -->
-            <section aria-labelledby="summaryHeading" class="mb-5">
-                <h2 id="summaryHeading" class="h5 mb-3">Your claim summary</h2>
+<!-- Ajax reloads everything inside this div after a new claim is saved -->
+<div id="dashboardContent">
+    <div class="row g-4 mb-4">
 
-                <div class="row g-3">
-                    <div class="col-sm-6 col-lg-3">
-                        <div class="card summary-card h-100">
-                            <div class="card-body p-4">
-                                <p class="text-secondary mb-2">Total Claims</p>
-                                <p class="h2 fw-bold mb-1">@Model.TotalClaims</p>
-                                <p class="small text-secondary mb-0">
-                                    PKR @Model.TotalAmount.ToString("N0") submitted
-                                </p>
-                            </div>
-                        </div>
+        <!-- Claim summary (calculated from the database) -->
+        <div class="col-xl-7">
+            <section class="panel-pine h-100 d-flex flex-wrap align-items-center gap-4"
+                     aria-label="Your claim summary">
+                <div class="ring">
+                    <!-- Each circle is 100 long, so "25 100" draws 25% of the ring.
+                         stroke-dashoffset moves the start to where the last part ended. -->
+                    <svg viewBox="0 0 42 42" aria-hidden="true">
+                        <g transform="rotate(-90 21 21)">
+                            <circle class="ring-track" cx="21" cy="21" r="16" />
+                            <circle class="ring-approved" cx="21" cy="21" r="16" pathLength="100"
+                                    stroke-dasharray="@approvedPercent 100" />
+                            <circle class="ring-pending" cx="21" cy="21" r="16" pathLength="100"
+                                    stroke-dasharray="@pendingPercent 100"
+                                    stroke-dashoffset="-@approvedPercent" />
+                            <circle class="ring-rejected" cx="21" cy="21" r="16" pathLength="100"
+                                    stroke-dasharray="@rejectedPercent 100"
+                                    stroke-dashoffset="-@(approvedPercent + pendingPercent)" />
+                        </g>
+                    </svg>
+                    <div class="ring-text">
+                        <strong>@Model.TotalClaims</strong>
+                        <span class="soft">@(Model.TotalClaims == 1 ? "claim" : "claims")</span>
                     </div>
+                </div>
 
-                    <div class="col-sm-6 col-lg-3">
-                        <div class="card summary-card h-100">
-                            <div class="card-body p-4">
-                                <p class="text-secondary mb-2">Pending</p>
-                                <p class="h2 fw-bold mb-1">@Model.PendingCount</p>
-                                <p class="small text-secondary mb-0">
-                                    PKR @Model.PendingAmount.ToString("N0") awaiting review
-                                </p>
-                            </div>
-                        </div>
+                <div class="flex-grow-1">
+                    <div class="soft">Total submitted</div>
+                    <div class="big-number mb-3">PKR @Model.TotalAmount.ToString("N0")</div>
+
+                    <div class="d-flex justify-content-between gap-3 mb-2">
+                        <span class="soft"><span class="dot dot-approved"></span>@Model.ApprovedCount approved</span>
+                        <span class="fw-semibold">PKR @Model.ApprovedAmount.ToString("N0")</span>
                     </div>
-
-                    <div class="col-sm-6 col-lg-3">
-                        <div class="card summary-card h-100">
-                            <div class="card-body p-4">
-                                <p class="text-secondary mb-2">Approved</p>
-                                <p class="h2 fw-bold mb-1">@Model.ApprovedCount</p>
-                                <p class="small text-secondary mb-0">
-                                    PKR @Model.ApprovedAmount.ToString("N0") approved
-                                </p>
-                            </div>
-                        </div>
+                    <div class="d-flex justify-content-between gap-3 mb-2">
+                        <span class="soft"><span class="dot dot-pending"></span>@Model.PendingCount pending</span>
+                        <span class="fw-semibold">PKR @Model.PendingAmount.ToString("N0")</span>
                     </div>
-
-                    <div class="col-sm-6 col-lg-3">
-                        <div class="card summary-card h-100">
-                            <div class="card-body p-4">
-                                <p class="text-secondary mb-2">Rejected</p>
-                                <p class="h2 fw-bold mb-1">@Model.RejectedCount</p>
-                                <p class="small text-secondary mb-0">
-                                    PKR @Model.RejectedAmount.ToString("N0") rejected
-                                </p>
-                            </div>
-                        </div>
+                    <div class="d-flex justify-content-between gap-3">
+                        <span class="soft"><span class="dot dot-rejected"></span>@Model.RejectedCount rejected</span>
+                        <span class="fw-semibold">PKR @Model.RejectedAmount.ToString("N0")</span>
                     </div>
                 </div>
             </section>
-
-            <!-- The member's own claims (one table row per database row) -->
-            <section id="my-claims" aria-labelledby="claimsHeading">
-                <div class="card dashboard-panel">
-                    <div class="card-body p-4">
-                        <h2 id="claimsHeading" class="h5 fw-bold">My Claims</h2>
-                        <p class="text-secondary small mb-4">
-                            Review your submitted expenses and their current status.
-                        </p>
-
-                        @if (Model.Claims.Count == 0)
-                        {
-                            <p class="text-secondary mb-0">You have not submitted any claims yet.</p>
-                        }
-                        else
-                        {
-                            <div class="table-responsive">
-                                <table class="table align-middle mb-0">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th scope="col">Claim ID</th>
-                                            <th scope="col">Expense</th>
-                                            <th scope="col">Category</th>
-                                            <th scope="col">Expense Date</th>
-                                            <th scope="col" class="text-end">Amount (PKR)</th>
-                                            <th scope="col">Status</th>
-                                            <th scope="col">Review Note</th>
-                                        </tr>
-                                    </thead>
-
-                                    <tbody>
-                                        @foreach (var claim in Model.Claims)
-                                        {
-                                            // Pick the badge colour for the status
-                                            var badgeClass = claim.Status switch
-                                            {
-                                                ClaimStatus.Approved => "text-bg-success",
-                                                ClaimStatus.Rejected => "text-bg-danger",
-                                                _ => "text-bg-warning"
-                                            };
-
-                                            <tr>
-                                                <th scope="row" class="text-nowrap">@claim.DisplayId</th>
-                                                <td>
-                                                    @claim.Title
-                                                    @if (!string.IsNullOrEmpty(claim.Description))
-                                                    {
-                                                        <span class="d-block small text-secondary">@claim.Description</span>
-                                                    }
-                                                </td>
-                                                <td>@claim.Category</td>
-                                                <td class="text-nowrap">@claim.ExpenseDate.ToString("dd MMM yyyy")</td>
-                                                <td class="text-end">@claim.Amount.ToString("N0")</td>
-                                                <td><span class="badge @badgeClass">@claim.Status</span></td>
-                                                <td class="small text-secondary">
-                                                    @(claim.ReviewNote ?? "Awaiting review")
-                                                </td>
-                                            </tr>
-                                        }
-                                    </tbody>
-                                </table>
-                            </div>
-                        }
-                    </div>
-                </div>
-            </section>
-
         </div>
 
-        <p class="small text-secondary mt-3 mb-0">
+        <!-- Claims by category: the largest category fills the whole bar -->
+        <div class="col-xl-5">
+            <section class="panel h-100" aria-labelledby="categoryHeading">
+                <h2 id="categoryHeading" class="h4 mb-1">Claims by category</h2>
+                <p class="text-secondary">Everything you have submitted, in PKR.</p>
+
+                @if (categoryTotals.Count == 0)
+                {
+                    <p class="text-secondary mb-0">Your categories appear here after your first claim.</p>
+                }
+
+                @foreach (var category in categoryTotals)
+                {
+                    var width = (int)Math.Round(category.Total / categoryTotals[0].Total * 100);
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>@category.Name</span>
+                            <span class="fw-semibold">@category.Total.ToString("N0")</span>
+                        </div>
+                        <div class="bar"><div class="bar-fill" style="width: @width%;"></div></div>
+                    </div>
+                }
+            </section>
+        </div>
+    </div>
+
+    <!-- The member's own claims (one table row per database row) -->
+    <section id="my-claims" class="panel" aria-labelledby="claimsHeading">
+        <h2 id="claimsHeading" class="h4 mb-1">My Claims</h2>
+        <p class="text-secondary">
             Approved means the claim was accepted.
             It does not confirm that reimbursement has been paid.
         </p>
-    </div>
+
+        @if (Model.Claims.Count == 0)
+        {
+            <p class="mb-0">You have not submitted any claims yet. Use New Claim to add your first one.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 claims-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Claim ID</th>
+                            <th scope="col">Expense</th>
+                            <th scope="col">Expense Date</th>
+                            <th scope="col" class="text-end">Amount (PKR)</th>
+                            <th scope="col">Status and Review Note</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var claim in Model.Claims)
+                        {
+                            // Pick the colour and the icon for the status
+                            var (statusClass, statusIcon) = claim.Status switch
+                            {
+                                ClaimStatus.Approved => ("status-approved", "bi-check-lg"),
+                                ClaimStatus.Rejected => ("status-rejected", "bi-x-lg"),
+                                _ => ("status-pending", "bi-clock")
+                            };
+
+                            <tr>
+                                <th scope="row" class="text-nowrap fw-normal text-secondary">@claim.DisplayId</th>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <partial name="_CategoryIcon" model="claim.Category" />
+                                        <div>
+                                            <div class="fw-semibold">@claim.Title</div>
+                                            <div class="small text-secondary">@claim.Description</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-nowrap">@claim.ExpenseDate.ToString("dd MMM yyyy")</td>
+                                <td class="text-end fw-semibold">@claim.Amount.ToString("N0")</td>
+                                <td>
+                                    <span class="status @statusClass">
+                                        <i class="bi @statusIcon" aria-hidden="true"></i>@claim.Status
+                                    </span>
+                                    <div class="small text-secondary mt-1">@(claim.ReviewNote ?? "Awaiting review")</div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
 </div>
 
 <!-- New Claim form: a Bootstrap modal, hidden until the button is clicked -->
 <div class="modal fade" id="newClaimModal" tabindex="-1"
      aria-labelledby="newClaimHeading" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 id="newClaimHeading" class="modal-title h5 fw-bold">New Claim</h2>
+                <h2 id="newClaimHeading" class="modal-title h3">New Claim</h2>
                 <button type="button" class="btn-close"
                         data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -188,18 +209,20 @@
                                 class="form-select" required></select>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="claimAmount" class="form-label">Amount (PKR)</label>
-                        <input type="number" id="claimAmount" name="Amount"
-                               class="form-control" min="1" step="1" required />
-                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label for="claimAmount" class="form-label">Amount (PKR)</label>
+                            <input type="number" id="claimAmount" name="Amount"
+                                   class="form-control" min="1" step="1" required />
+                        </div>
 
-                    <div class="mb-3">
-                        <label for="claimDate" class="form-label">Expense Date</label>
-                        <input type="date" id="claimDate" name="ExpenseDate"
-                               class="form-control"
-                               min="@DateTime.Today.AddYears(-1).ToString("yyyy-MM-dd")"
-                               max="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                        <div class="col-sm-6">
+                            <label for="claimDate" class="form-label">Expense Date</label>
+                            <input type="date" id="claimDate" name="ExpenseDate"
+                                   class="form-control"
+                                   min="@DateTime.Today.AddYears(-1).ToString("yyyy-MM-dd")"
+                                   max="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                        </div>
                     </div>
 
                     <div class="mb-3">

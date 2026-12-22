@@ -1,0 +1,14 @@
+﻿@model string
+@{
+    // Pick a Bootstrap icon for the category name
+    var icon = Model switch
+    {
+        "Travel" => "bi-bus-front",
+        "Materials" => "bi-box-seam",
+        "Printing" => "bi-printer",
+        "Food" => "bi-cup-hot",
+        "Equipment" => "bi-tools",
+        _ => "bi-receipt"
+    };
+}
+<span class="category-icon" title="@Model"><i class="bi @icon" aria-hidden="true"></i></span>
