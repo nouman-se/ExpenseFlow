@@ -2,79 +2,78 @@
 @model RegisterModel
 @{
     ViewData["Title"] = "Sign Up";
+
+    // This page draws its own full-screen design (see _Layout.cshtml)
+    ViewData["Frame"] = "Plain";
 }
 
-<div class="py-5">
-    <div class="container">
-        <div class="card auth-card border-0 shadow-sm mx-auto">
-            <div class="card-body p-4 p-md-5">
+<div class="row g-0 min-vh-100">
 
-                <div class="text-center mb-4">
-                    <p class="eyebrow">GET STARTED WITH EXPENSEFLOW</p>
-                    <h1 class="h2 fw-bold">Create your account</h1>
-                    <p class="text-secondary mb-0">
-                        Join as a member to submit and track expense claims.
-                    </p>
+    <!-- Left side: logo and picture -->
+    <partial name="_AuthPicture" />
+
+    <!-- Right side: the form -->
+    <div class="col-lg-6 d-flex align-items-center justify-content-center px-4 py-5">
+        <div class="w-100" style="max-width: 420px;">
+            <h1 class="mb-1">Create your account</h1>
+            <p class="text-secondary mb-4">Join as a member to submit and track expense claims.</p>
+
+            <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                <!-- General errors, e.g. "Email is already taken" -->
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
+
+                <!-- Full name -->
+                <div class="mb-3">
+                    <label asp-for="Input.FullName" class="form-label"></label>
+                    <input asp-for="Input.FullName" class="form-control"
+                           autocomplete="name" placeholder="Your full name" />
+                    <span asp-validation-for="Input.FullName" class="text-danger small"></span>
                 </div>
 
-                <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-                    <!-- General errors, e.g. "Email is already taken" -->
-                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
+                <!-- Department -->
+                <div class="mb-3">
+                    <label asp-for="Input.Department" class="form-label"></label>
+                    <input asp-for="Input.Department" class="form-control"
+                           placeholder="e.g. Finance" />
+                    <span asp-validation-for="Input.Department" class="text-danger small"></span>
+                </div>
 
-                    <!-- Full name -->
-                    <div class="mb-3">
-                        <label asp-for="Input.FullName" class="form-label"></label>
-                        <input asp-for="Input.FullName" class="form-control"
-                               autocomplete="name" placeholder="Your full name" />
-                        <span asp-validation-for="Input.FullName" class="text-danger small"></span>
+                <!-- Email -->
+                <div class="mb-3">
+                    <label asp-for="Input.Email" class="form-label">Email address</label>
+                    <input asp-for="Input.Email" class="form-control"
+                           autocomplete="username" placeholder="you@example.com" />
+                    <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                </div>
+
+                <!-- Password -->
+                <div class="mb-3">
+                    <label asp-for="Input.Password" class="form-label"></label>
+                    <input asp-for="Input.Password" class="form-control"
+                           autocomplete="new-password" aria-describedby="passwordHelp" />
+                    <div id="passwordHelp" class="form-text">
+                        At least 6 characters, with an uppercase letter, a number and a symbol.
                     </div>
+                    <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                </div>
 
-                    <!-- Department -->
-                    <div class="mb-3">
-                        <label asp-for="Input.Department" class="form-label"></label>
-                        <input asp-for="Input.Department" class="form-control"
-                               placeholder="e.g. Finance" />
-                        <span asp-validation-for="Input.Department" class="text-danger small"></span>
-                    </div>
+                <!-- Confirm password -->
+                <div class="mb-4">
+                    <label asp-for="Input.ConfirmPassword" class="form-label"></label>
+                    <input asp-for="Input.ConfirmPassword" class="form-control"
+                           autocomplete="new-password" />
+                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                </div>
 
-                    <!-- Email -->
-                    <div class="mb-3">
-                        <label asp-for="Input.Email" class="form-label">Email address</label>
-                        <input asp-for="Input.Email" class="form-control"
-                               autocomplete="username" placeholder="you@example.com" />
-                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
-                    </div>
+                <button id="registerSubmit" type="submit" class="btn btn-primary btn-lg w-100">
+                    Create Account
+                </button>
+            </form>
 
-                    <!-- Password -->
-                    <div class="mb-3">
-                        <label asp-for="Input.Password" class="form-label"></label>
-                        <input asp-for="Input.Password" class="form-control"
-                               autocomplete="new-password" aria-describedby="passwordHelp" />
-                        <div id="passwordHelp" class="form-text">
-                            At least 6 characters, with an uppercase letter, a number and a symbol.
-                        </div>
-                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
-                    </div>
-
-                    <!-- Confirm password -->
-                    <div class="mb-4">
-                        <label asp-for="Input.ConfirmPassword" class="form-label"></label>
-                        <input asp-for="Input.ConfirmPassword" class="form-control"
-                               autocomplete="new-password" />
-                        <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
-                    </div>
-
-                    <button id="registerSubmit" type="submit" class="btn btn-primary w-100">
-                        Create Account
-                    </button>
-                </form>
-
-                <p class="text-center text-secondary mt-4 mb-0">
-                    Already have an account?
-                    <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Log in</a>
-                </p>
-
-            </div>
+            <p class="text-secondary mt-4 mb-0">
+                Already have an account?
+                <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Log in</a>
+            </p>
         </div>
     </div>
 </div>
