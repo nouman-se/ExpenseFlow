@@ -48,5 +48,42 @@ namespace ExpenseFlow.Controllers
 
             return View(model);
         }
+
+        // POST: /Treasurer/Review
+        // Called by Ajax ($.ajax) when the treasurer approves or rejects a claim.
+        [HttpPost]
+        [ValidateAntiForgeryToken] // the request must come from our own form
+        public async Task<IActionResult> Review(int id, bool approve, string? reviewNote)
+        {
+            reviewNote = reviewNote?.Trim();
+
+            // A member must always know why a claim was rejected
+            if (!approve && string.IsNullOrEmpty(reviewNote))
+            {
+                return BadRequest(new { message = "Please write a reason for rejecting this claim." });
+            }
+
+            if (reviewNote?.Length > 300)
+            {
+                return BadRequest(new { message = "The note can have at most 300 characters." });
+            }
+
+            // The note is optional when approving
+            if (string.IsNullOrEmpty(reviewNote))
+            {
+                reviewNote = "Approved by treasurer";
+            }
+
+            var status = approve ? ClaimStatus.Approved : ClaimStatus.Rejected;
+            bool saved = await _claims.ReviewAsync(id, status, reviewNote);
+
+            if (!saved)
+            {
+                // Status 409: the claim is not Pending any more (or does not exist)
+                return Conflict(new { message = "This claim was already reviewed. Please refresh the page." });
+            }
+
+            return Json(new { message = $"Claim EF-{100 + id} was {status.ToString().ToLower()}." });
+        }
     }
 }
