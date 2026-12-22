@@ -25,6 +25,10 @@
                    asp-area="" asp-controller="Admin" asp-action="Index">
                     <i class="bi bi-people" aria-hidden="true"></i>Users
                 </a>
+                <a class="sidebar-link @(Model.OnCategories ? "active" : "")"
+                   asp-area="" asp-controller="Admin" asp-action="Categories">
+                    <i class="bi bi-tags" aria-hidden="true"></i>Categories
+                </a>
             }
             else if (Model.Role == "Treasurer")
             {

@@ -1,0 +1,148 @@
+﻿@model List<CategoryListItem>
+@{
+    ViewData["Title"] = "Categories";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+}
+
+@section PageHeader {
+    <div>
+        <h1 class="mb-1">Categories</h1>
+        <p class="text-secondary mb-0">Members choose one of these for each expense claim.</p>
+    </div>
+
+    <button type="button"
+            id="addCategoryButton"
+            class="btn btn-primary align-self-start align-self-md-center">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Category
+    </button>
+}
+
+<p id="categoriesMessage" class="action-message" role="status"></p>
+
+<!-- Ajax reloads everything inside this div after a change -->
+<div id="categoriesContent">
+    <section class="panel" aria-labelledby="categoriesHeading">
+        <h2 id="categoriesHeading" class="h4 mb-1">All categories (@Model.Count)</h2>
+        <p class="text-secondary">A category that claims use can be renamed, but not deleted.</p>
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 claims-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Category</th>
+                        <th scope="col">Used by</th>
+                        <th scope="col" class="text-end">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var category in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <partial name="_CategoryIcon" model="category.Name" />
+                                    <span class="fw-semibold">@category.Name</span>
+                                </div>
+                            </td>
+                            <td>@category.ClaimCount @(category.ClaimCount == 1 ? "claim" : "claims")</td>
+                            <td class="text-end text-nowrap">
+                                <button type="button"
+                                        class="btn btn-outline-primary rename-button"
+                                        data-id="@category.Id"
+                                        data-name="@category.Name"
+                                        aria-label="Rename @category.Name">
+                                    Rename
+                                </button>
+                                <button type="button"
+                                        class="btn btn-outline-danger delete-button"
+                                        data-id="@category.Id"
+                                        data-name="@category.Name"
+                                        disabled="@(category.ClaimCount > 0)"
+                                        aria-label="Delete @category.Name">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<!-- Category form: one Bootstrap modal for both adding and renaming -->
+<div class="modal fade" id="categoryModal" tabindex="-1"
+     aria-labelledby="categoryModalHeading" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="categoryModalHeading" class="modal-title h3">Add Category</h2>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Each "name" matches a property of SaveCategoryViewModel -->
+                <form id="categoryForm" asp-action="SaveCategory" method="post">
+                    <!-- 0 = a new category -->
+                    <input type="hidden" id="categoryId" name="Id" value="0" />
+
+                    <div class="mb-3">
+                        <label for="categoryName" class="form-label">Name</label>
+                        <input type="text" id="categoryName" name="Name"
+                               class="form-control" maxlength="50" required />
+                    </div>
+
+                    <p id="categoryFormError" class="small text-danger" role="alert"></p>
+
+                    <button type="submit" id="saveCategoryButton" class="btn btn-primary w-100">
+                        Save Category
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete question: a delete cannot be undone, so ask first -->
+<div class="modal fade" id="deleteModal" tabindex="-1"
+     aria-labelledby="deleteHeading" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="deleteHeading" class="modal-title h3">Delete Category</h2>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <p>Delete <strong id="deleteName"></strong>? This cannot be undone.</p>
+
+                <form id="deleteForm" asp-action="DeleteCategory" method="post">
+                    <input type="hidden" id="deleteId" name="id" />
+
+                    <p id="deleteFormError" class="small text-danger" role="alert"></p>
+
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-primary flex-fill"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="submit" id="confirmDeleteButton"
+                                class="btn btn-outline-danger flex-fill">
+                            Delete
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/admin-categories.js" asp-append-version="true"></script>
+}

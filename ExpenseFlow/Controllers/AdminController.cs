@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using ExpenseFlow.Data;
 using ExpenseFlow.Models;
+using ExpenseFlow.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -13,11 +14,13 @@ namespace ExpenseFlow.Controllers
     public class AdminController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ICategoryRepository _categories;
 
-        // ASP.NET Core passes this in automatically (dependency injection)
-        public AdminController(UserManager<ApplicationUser> userManager)
+        // ASP.NET Core passes these in automatically (dependency injection)
+        public AdminController(UserManager<ApplicationUser> userManager, ICategoryRepository categories)
         {
             _userManager = userManager;
+            _categories = categories;
         }
 
         // GET: /Admin  (the Users page)
@@ -150,6 +153,65 @@ namespace ExpenseFlow.Controllers
             }
 
             return Json(new { message = $"{user.FullName} was {(locked ? "locked" : "unlocked")}." });
+        }
+
+        // GET: /Admin/Categories  (the Categories page)
+        public async Task<IActionResult> Categories()
+        {
+            return View(await _categories.GetWithClaimCountsAsync());
+        }
+
+        // POST: /Admin/SaveCategory
+        // Called by Ajax ($.post) for a new category (Id = 0) and for a new name.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveCategory(SaveCategoryViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage);
+                return BadRequest(new { message = string.Join(" ", errors) });
+            }
+
+            string name = model.Name.Trim();
+
+            // Two categories cannot have the same name ("Food" and "food" count as the same)
+            var categories = await _categories.GetAllAsync();
+            if (categories.Any(c => c.Id != model.Id && c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+            {
+                return BadRequest(new { message = $"There is already a category named {name}." });
+            }
+
+            if (model.Id == 0)
+            {
+                await _categories.AddAsync(new Category { Name = name });
+                return Json(new { message = $"The category {name} was added." });
+            }
+
+            bool saved = await _categories.UpdateAsync(new Category { Id = model.Id, Name = name });
+            if (!saved)
+            {
+                return NotFound(new { message = "This category does not exist any more. Please refresh the page." });
+            }
+
+            return Json(new { message = $"The category was renamed to {name}." });
+        }
+
+        // POST: /Admin/DeleteCategory
+        // Called by Ajax ($.post) when the admin confirms the delete.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteCategory(int id)
+        {
+            // The repository only deletes a category that no claim uses
+            bool deleted = await _categories.DeleteAsync(id);
+            if (!deleted)
+            {
+                // Status 409: the request is fine, but the current data does not allow it
+                return Conflict(new { message = "This category is used by claims, or was already deleted. Please refresh the page." });
+            }
+
+            return Json(new { message = "The category was deleted." });
         }
 
         private static bool HasPermission(IList<Claim> userClaims, string permission)
