@@ -1,4 +1,5 @@
-﻿using ExpenseFlow.Models;
+﻿using ExpenseFlow.Hubs;
+using ExpenseFlow.Models;
 using ExpenseFlow.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,12 +13,17 @@ namespace ExpenseFlow.Controllers
     {
         private readonly IExpenseClaimRepository _claims;
         private readonly IBudgetRepository _budgets;
+        private readonly ClaimNotifier _notifier;
 
         // ASP.NET Core passes these in automatically (dependency injection)
-        public TreasurerController(IExpenseClaimRepository claims, IBudgetRepository budgets)
+        public TreasurerController(
+            IExpenseClaimRepository claims,
+            IBudgetRepository budgets,
+            ClaimNotifier notifier)
         {
             _claims = claims;
             _budgets = budgets;
+            _notifier = notifier;
         }
 
         // GET: /Treasurer  (the Treasurer dashboard)
@@ -61,10 +67,11 @@ namespace ExpenseFlow.Controllers
                 return BadRequest(new { message = "The note can have at most 300 characters." });
             }
 
+            var claim = await _claims.GetByIdAsync(id);
+
             // A claim can only be approved if the remaining budget covers it
             if (approve)
             {
-                var claim = await _claims.GetByIdAsync(id);
                 var budget = await _budgets.GetAsync();
                 decimal remaining = (budget?.TotalAmount ?? 0) - await _claims.GetApprovedTotalAsync();
 
@@ -87,11 +94,14 @@ namespace ExpenseFlow.Controllers
             var status = approve ? ClaimStatus.Approved : ClaimStatus.Rejected;
             bool saved = await _claims.ReviewAsync(id, status, reviewNote);
 
-            if (!saved)
+            if (!saved || claim == null)
             {
                 // Status 409: the claim is not Pending any more (or does not exist)
                 return Conflict(new { message = "This claim was already reviewed. Please refresh the page." });
             }
+
+            // Tell the member who submitted the claim right away (SignalR)
+            await _notifier.ClaimReviewedAsync(claim, status, reviewNote);
 
             return Json(new { message = $"Claim EF-{100 + id} was {status.ToString().ToLower()}." });
         }

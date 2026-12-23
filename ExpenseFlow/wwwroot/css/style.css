@@ -405,6 +405,36 @@ a:focus-visible,
         line-height: 1;
     }
 
+/* Live notification (a Bootstrap toast) in the corner of the page */
+.notification {
+    --bs-toast-max-width: 380px;
+    --bs-toast-bg: #ffffff;
+    --bs-toast-border-width: 0;
+    --bs-toast-border-radius: 20px;
+    --bs-toast-box-shadow: 0 16px 40px -8px rgba(4, 28, 20, 0.45);
+    padding: 18px 20px;
+    font-size: 1rem;
+}
+
+.notification-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    font-size: 1.2rem;
+}
+
+.notification-title {
+    font-size: 1.15rem;
+}
+
+.notification-message {
+    overflow-wrap: anywhere; /* a very long word does not leave the box */
+}
+
 /* Login, sign up, profile and message pages */
 .auth-card {
     max-width: 520px;

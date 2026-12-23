@@ -112,6 +112,28 @@
         </div>
     }
 
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <!-- Live notifications appear in this corner. aria-live: screen readers read them out. -->
+        <div id="notificationArea" class="toast-container position-fixed bottom-0 end-0 p-3"
+             aria-live="polite"></div>
+
+        <!-- A template is not shown. notifications.js copies it for every notification. -->
+        <template id="notificationTemplate">
+            <div class="toast notification">
+                <div class="d-flex gap-3">
+                    <span class="notification-icon"><i class="bi" aria-hidden="true"></i></span>
+                    <div class="flex-grow-1">
+                        <div class="notification-title title-font"></div>
+                        <div class="notification-message"></div>
+                        <a class="notification-link fw-semibold">View claims</a>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        </template>
+    }
+
     <!-- jQuery: needed by the Ajax code and the form validation -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
 
@@ -121,6 +143,15 @@
             crossorigin="anonymous"></script>
 
     <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <!-- SignalR browser library, then our own notification code -->
+        <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@@9.0.19/dist/browser/signalr.min.js"
+                integrity="sha384-TJnZNN/WIkN0RQzvjGiRMcIln25j/9oOjmFhQ06s5FpLrla8xF47ODE+5YDH4HM1"
+                crossorigin="anonymous"></script>
+        <script src="~/js/notifications.js" asp-append-version="true"></script>
+    }
 
     <!-- Pages can add their own scripts here -->
     @await RenderSectionAsync("Scripts", required: false)

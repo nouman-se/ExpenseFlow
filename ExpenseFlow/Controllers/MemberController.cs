@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using ExpenseFlow.Hubs;
 using ExpenseFlow.Models;
 using ExpenseFlow.Repositories;
 using Microsoft.AspNetCore.Authorization;
@@ -15,16 +16,19 @@ namespace ExpenseFlow.Controllers
         private readonly IExpenseClaimRepository _claims;
         private readonly ICategoryRepository _categories;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ClaimNotifier _notifier;
 
         // ASP.NET Core passes these in automatically (dependency injection)
         public MemberController(
             IExpenseClaimRepository claims,
             ICategoryRepository categories,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager,
+            ClaimNotifier notifier)
         {
             _claims = claims;
             _categories = categories;
             _userManager = userManager;
+            _notifier = notifier;
         }
 
         // GET: /Member  (the Member dashboard)
@@ -117,6 +121,9 @@ namespace ExpenseFlow.Controllers
 
             // The claim is in the database now, so the draft is not needed any more
             HttpContext.Session.Remove(DraftKey);
+
+            // Tell the treasurers right away (SignalR)
+            await _notifier.NewClaimAsync(claim, user.FullName);
 
             // Status 200: jQuery runs .done()
             return Json(new { message = $"Claim {claim.DisplayId} was submitted." });

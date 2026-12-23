@@ -1,4 +1,5 @@
 using ExpenseFlow.Data;
+using ExpenseFlow.Hubs;
 using ExpenseFlow.Middleware;
 using ExpenseFlow.Models;
 using ExpenseFlow.Repositories;
@@ -68,6 +69,10 @@ builder.Services.AddSession(options =>
     options.IdleTimeout = TimeSpan.FromMinutes(20); // forgotten after 20 minutes without a request
 });
 
+// SignalR: lets the server send messages to open pages (live notifications).
+builder.Services.AddSignalR();
+builder.Services.AddScoped<ClaimNotifier>();
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -110,5 +115,8 @@ app.MapControllerRoute(
 
 app.MapRazorPages()
    .WithStaticAssets();
+
+// The address the browsers connect to (see wwwroot/js/notifications.js)
+app.MapHub<NotificationHub>("/notificationHub");
 
 app.Run();

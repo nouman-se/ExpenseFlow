@@ -23,7 +23,9 @@ namespace ExpenseFlow.Middleware
             string path = context.Request.Path.ToString();
 
             // CSS, JavaScript and image files would fill the log, so let them pass without a line.
-            if (Path.HasExtension(path))
+            // A SignalR connection is one request that stays open as long as the page,
+            // so its time would mean nothing.
+            if (Path.HasExtension(path) || context.Request.Path.StartsWithSegments("/notificationHub"))
             {
                 await _next(context);
                 return;
